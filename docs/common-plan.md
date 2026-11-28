@@ -23,7 +23,18 @@
 
 기존 문서의 218,275는 밤마다 두 라벨 중 짧은 쪽을 합한 값이다. 주 실험의 정답은 전문가 라벨이므로 전문가 라벨 길이를 기준으로 한다.
 
-**불일치 두 밤의 자동 라벨.** 두 라벨이 앞쪽에서 맞춰지는지(같은 recStart, 끝 길이만 다름), 뒤쪽에서 맞춰지는지를 겹치는 구간의 일치율로 확인한다. 결과를 `results/checks/label_length.md`에 남기고, 자동 라벨 비교와 재학습(트랙 A)은 확인된 대응 구간 중 `1..n_epoch` 안쪽만 쓴다. 대응이 불분명하면 두 밤을 자동 라벨 실험에서만 뺀다.
+**불일치 두 밤의 자동 라벨 (11/28 확인, 두 밤을 자동 라벨 실험에서 뺀다).** 해당 `labels.mat`을 직접 받아 겹치는 구간의 일치율을 쟀다. 같은 길이인 Bidslab00/1의 두 라벨 일치율은 0.928이다.
+
+| 기록 | 앞쪽 정렬 | 뒤쪽 정렬 | 가장 잘 맞는 위치 | 판단 |
+|---|---:|---:|---|---|
+| Bidslab01/4 | 0.219 | 0.510 | 162 epoch 밀었을 때 0.514 | 자동 라벨이 **Bidslab00/1의 `dreem_label`과 바이트 단위로 같다.** 다른 밤 파일이 잘못 들어간 것 |
+| Bidslab30/6 | 0.807 | 0.826 | 1 epoch 밀었을 때 0.832 | 대응이 불분명 |
+
+- 두 밤 모두 전문가 라벨과 신호는 정상으로 보고 주 실험에 그대로 쓴다.
+- 자동 라벨 불일치 분석과 자동 라벨 재학습(트랙 A)에서만 두 밤을 뺀다. `index.csv`의 `auto_ok` 열로 표시한다.
+- 전체 원본을 받은 뒤 253박의 `dreem_label`끼리 같은 배열이 또 있는지 검사한다(7단계).
+- Bidslab01/4의 전문가 라벨 끝 11 epoch(760~770번째 배열 값)은 Unknown이다.
+- `recStart`는 `'2021-12-02 23:11:25'` 형식의 문자열(`<U19`)이다. 라벨은 `uint8`, shape `(1, n)`이다.
 
 ## 1. 원본에 대해 확인된 것 (PhysioNet README 기준)
 
@@ -75,7 +86,7 @@
 
 - 시각 → epoch 변환은 `src/common/epochs.py`의 `to_epoch(t) = floor(t / 30) + 1` 하나만 쓴다.
 - `np.savez_compressed`, 피험자 단위 병렬 처리.
-- `data/cache/index.csv`(밤마다 한 줄): `subject, night, rec_start, rec_start_local, n_epoch, n_auto, n_unknown, n_W, n_N1, n_N2, n_N3, n_REM, n_hr, n_acc, n_hr_dropped, n_acc_dropped, dst_day`. 팀원은 이 파일로 수치를 다시 계산할 수 있다.
+- `data/cache/index.csv`(밤마다 한 줄): `subject, night, rec_start, rec_start_local, n_epoch, n_auto, auto_ok, n_unknown, n_W, n_N1, n_N2, n_N3, n_REM, n_hr, n_acc, n_hr_dropped, n_acc_dropped, dst_day`. 팀원은 이 파일로 수치를 다시 계산할 수 있다.
 
 `src/common/labels.py`: 다섯 단계 코드 → K-class 변환. −1은 그대로 −1.
 
@@ -135,6 +146,7 @@
 | 규모 | `index.csv` 집계 | 47명, 253박, `n_epoch` 합 218,277, Unknown 2,363, 평가 대상 215,914 |
 | 클래스 분포 | `index.csv` 단계별 개수 | 집계값을 기록하고 subject.md의 비율과 대조. 차이가 있으면 문서를 집계값으로 고친다 |
 | 라벨 길이 | 두 라벨 길이 비교 | 불일치가 0절의 2박뿐이고, 대응 확인 결과가 기록돼 있음 |
+| 자동 라벨 중복 | 253박의 `dreem_label`을 서로 비교 | 같은 배열이 Bidslab01/4–Bidslab00/1 한 쌍뿐(더 있으면 `auto_ok=0`으로 추가) |
 | epoch 경계 | `tests/test_epochs.py` | 0초 → 1, 29.999초 → 1, 30초 → 2, `30·n_epoch`초 → 구간 밖(캐시에 없음) |
 | 시간대 | 실제 기록 날짜에서 서머타임 전환일(2021-11-07, 2022-03-13 등)을 찾아 그 전후 밤의 `rec_start` UTC 변환과 `첫 표본 − rec_start`를 비교. 전환일 당일 기록은 개별 확인 | 검사 대상이 1박 이상이고, 전환 전후로 1시간 차이가 나지 않음 |
 | 평가기 | `tests/test_evaluate.py` | 전부 통과 |

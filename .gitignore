@@ -1,0 +1,24 @@
+# 데이터 (원본·캐시는 git에 넣지 않는다. data/folds.csv는 커밋한다)
+data/raw/
+data/cache/
+data/fake_cache/
+
+# 예측 파일과 결과물 (설정 JSON과 요약표는 커밋 가능)
+preds/**/*.parquet
+results/**/*.png
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# OS / 편집기
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+.claude/.cc-writes/
