@@ -53,3 +53,13 @@ def expected_keys():
         for s, n, e in zip(idx["subject"], idx["night"], idx["n_epoch"])
     ]
     return pd.concat(parts, ignore_index=True)
+
+
+def load_expert_labels():
+    """(subject, night, epoch, label_expert) 전체. npz에서 라벨 배열만 읽는다."""
+    parts = []
+    for s, n in list_nights():
+        with np.load(cache_dir() / s / f"{int(n)}.npz") as z:
+            lab = z["label_expert"]
+        parts.append(pd.DataFrame({"subject": s, "night": int(n), "epoch": np.arange(1, len(lab) + 1), "label_expert": lab}))
+    return pd.concat(parts, ignore_index=True)
