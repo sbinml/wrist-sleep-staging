@@ -53,6 +53,7 @@ results/        표와 그림
 | `label_auto` | 자동(Dreem) 라벨. 같은 코드. 원래 길이 그대로 보존(`n_epoch`와 다를 수 있음). Bidslab01/4(다른 밤 파일과 동일, 원본 오류)와 Bidslab30/6(대응 불분명)은 `index.csv`의 `auto_ok=0`이고 자동 라벨 실험에서 뺀다 |
 | `rec_start` | 녹화 시작 Unix 시각 |
 
+- 원본 문제와 처리는 common-plan.md 0절에 정리했다. Bidslab68/2는 워치와 라벨 사이에 약 1시간 시차가 있어 `rec_start`에 +3600초를 보정한다(`index.csv`의 `rec_start_fix_sec`). 주 결과는 보정한 253박으로 내고, 이 밤을 뺀 결과를 민감도 분석으로 함께 싣는다.
 - **밤의 길이는 `n_epoch = len(label_expert)`이다.** 신호도 `[0, 30·n_epoch)`초 안쪽만 담는다. 공개 원본에서 두 라벨 길이가 다른 밤이 2개(Bidslab01/4, Bidslab30/6) 있어서 전문가 라벨을 기준으로 정했다.
 - 기준 수치는 47명, 253박, 218,277 epoch이고 Unknown 2,363개를 뺀 215,914 epoch이 평가 대상이다.
 - K-class 변환은 `src/common/labels.py`, 시각 → epoch 변환은 `src/common/epochs.py`만 쓴다.
