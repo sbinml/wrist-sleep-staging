@@ -5,7 +5,7 @@
 
 실제 캐시와 같은 점: 파일 구조, 키, dtype, 라벨 코드, index.csv 열, folds.csv 열.
 일부러 넣은 경우: Unknown epoch, 심박이 빈 구간, 자동 라벨 길이가 다른 밤(auto_ok=0).
-값은 난수라 성능은 의미 없다. 가속도 주파수는 실제 값을 확인하기 전이라 10 Hz로 둔다.
+값은 난수라 성능은 의미 없다. 가속도는 실제 원본처럼 약 50 Hz다.
 """
 import argparse
 from pathlib import Path
@@ -15,7 +15,7 @@ import pandas as pd
 
 from src.common.labels import UNKNOWN
 
-ACC_HZ = 10.0
+ACC_HZ = 50.0  # 실제 원본 motion.csv 간격 약 0.02초
 STAGE_HR = np.array([70.0, 62.0, 58.0, 55.0, 64.0])  # W, N1, N2, N3, REM 평균 심박
 STAGE_MOVE = np.array([0.08, 0.02, 0.01, 0.005, 0.01])  # 단계별 움직임 크기(g)
 
