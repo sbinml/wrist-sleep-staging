@@ -5,11 +5,34 @@ data/fake_cache/
 data/handoff/
 
 # 예측 파일과 결과물 (설정 JSON과 요약표는 커밋 가능)
+# 예측 파일(.parquet)은 크고 많으므로 git 대신 구글 드라이브로 주고받는다
 preds/**/*.parquet
 results/**/*.png
+# 동결 전 검사 그림은 검수 근거라 커밋한다
+!results/checks/*.png
+
+# 학습 산출물 (모델 가중치, 실험 로그)
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.joblib
+*.pkl
+wandb/
+lightning_logs/
+runs/
+mlruns/
+outputs/
+*.log
+
+# 비밀값
+.env
+.env.*
 
 # Python
 .venv/
+.ipynb_checkpoints/
 __pycache__/
 *.pyc
 .pytest_cache/
