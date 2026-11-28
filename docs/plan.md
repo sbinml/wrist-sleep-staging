@@ -50,7 +50,7 @@ results/        표와 그림
 | `hr_t`, `hr_bpm` | 심박 원표본의 시각(recStart 기준 초)과 값. 보간하지 않는다 |
 | `acc_t`, `acc_xyz` | 가속도 시각과 3축 값 |
 | `label_expert` | epoch별 전문가 라벨. 0~4 다섯 단계 코드(W, N1, N2, N3, REM), Unknown은 -1. 길이가 그 밤의 `n_epoch` |
-| `label_auto` | 자동(Dreem) 라벨. 같은 코드. 원래 길이 그대로 보존(`n_epoch`와 다를 수 있음) |
+| `label_auto` | 자동(Dreem) 라벨. 같은 코드. 원래 길이 그대로 보존(`n_epoch`와 다를 수 있음). Bidslab01/4(다른 밤 파일과 동일, 원본 오류)와 Bidslab30/6(대응 불분명)은 `index.csv`의 `auto_ok=0`이고 자동 라벨 실험에서 뺀다 |
 | `rec_start` | 녹화 시작 Unix 시각 |
 
 - **밤의 길이는 `n_epoch = len(label_expert)`이다.** 신호도 `[0, 30·n_epoch)`초 안쪽만 담는다. 공개 원본에서 두 라벨 길이가 다른 밤이 2개(Bidslab01/4, Bidslab30/6) 있어서 전문가 라벨을 기준으로 정했다.

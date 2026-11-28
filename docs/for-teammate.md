@@ -104,7 +104,7 @@ preds/          예측 파일
 | `label_auto` | 자동 라벨. 같은 코드. 원래 길이 그대로라 `label_expert`와 길이가 다를 수 있음 |
 | `rec_start` | 녹화 시작 Unix 시각 |
 
-epoch은 30초 단위이고 1부터 센다. **밤의 길이는 `len(label_expert)`이다.** 신호도 이 구간 안쪽만 담겨 있다. 공개 원본에서 두 라벨 길이가 다른 밤이 2개(Bidslab01/4: 771 대 935, Bidslab30/6: 851 대 849) 있어서 정답인 전문가 라벨에 맞췄다. 자동 라벨을 쓸 때는 `1..n_epoch` 안쪽만 비교한다. 2/3/4-class 변환은 `src/common/labels.py`를 쓴다. 보간, 정규화, 특징 추출은 캐시에 없으니 각 트랙에서 한다.
+epoch은 30초 단위이고 1부터 센다. **밤의 길이는 `len(label_expert)`이다.** 신호도 이 구간 안쪽만 담겨 있다. 공개 원본에서 두 라벨 길이가 다른 밤이 2개(Bidslab01/4: 771 대 935, Bidslab30/6: 851 대 849) 있어서 정답인 전문가 라벨에 맞췄다. 이 두 밤의 자동 라벨은 쓰지 않는다. Bidslab01/4의 자동 라벨은 Bidslab00/1의 것과 똑같은 배열(원본 오류)이고, Bidslab30/6은 어느 epoch끼리 대응하는지 불분명하다. `index.csv`의 `auto_ok=0`으로 표시되며, 자동 라벨 분석과 재학습에서만 빼고 주 실험에는 그대로 쓴다. 2/3/4-class 변환은 `src/common/labels.py`를 쓴다. 보간, 정규화, 특징 추출은 캐시에 없으니 각 트랙에서 한다.
 
 **fold 파일:** `data/folds.csv`에 `subject, fold` 두 열. 피험자 47명을 5개로 나눈 것이고 모든 실험이 이 파일만 쓴다. 분할은 `src/common/split.py`의 `get_split(fold)`로만 하고, 학습에 쓴 피험자 목록을 설정 JSON에 남긴다.
 
