@@ -12,6 +12,9 @@
 형식 검사(하나라도 실패하면 PredFileError):
     열·K, 확률 합, 키 집합 = 캐시 전체(누락·여분·중복 없음), y_true = to_k(label_expert, K),
     fold = folds.csv, 설정 JSON의 splits가 있으면 학습·평가 피험자 교집합 없음
+
+민감도 분석: --exclude-nights Bidslab68/2 처럼 주면 형식 검사는 전체로 하고, 지표만 그 밤을 빼고 낸다.
+결과는 results/{track}/{이름}__excl-{밤들}/ 에 따로 저장된다.
 """
 import argparse
 import json
@@ -201,8 +204,18 @@ def plot_bland_altman(t, path, title):
 
 # ---------------------------------------------------------------- 실행
 
-def evaluate(pred_path, results_root="results", plots=True):
+def parse_nights(specs):
+    """['Bidslab68/2'] → [('Bidslab68', 2)]"""
+    out = []
+    for spec in specs or []:
+        s, n = spec.split("/")
+        out.append((s, int(n)))
+    return out
+
+
+def evaluate(pred_path, results_root="results", plots=True, exclude_nights=()):
     pred_path = Path(pred_path)
+    exclude = parse_nights(exclude_nights) if exclude_nights and isinstance(next(iter(exclude_nights)), str) else list(exclude_nights)
     model, inp, k = parse_pred_name(pred_path)
     track = pred_path.parent.name
     cfg_path = pred_path.with_suffix(".json")
@@ -212,6 +225,14 @@ def evaluate(pred_path, results_root="results", plots=True):
     warnings = validate(df, k, config)
     if config is None:
         warnings.append("설정 JSON이 없다")
+
+    if exclude:
+        keys = set(zip(df.subject, df.night.astype(int)))
+        missing = [e for e in exclude if e not in keys]
+        if missing:
+            raise PredFileError(f"제외할 밤이 예측 파일에 없다: {missing}")
+        drop = pd.Series(list(zip(df.subject, df.night.astype(int))), index=df.index).isin(exclude)
+        df = df[~drop].copy()
 
     df["y_pred"] = df[prob_cols(k)].to_numpy().argmax(1)
     known = df[df.y_true != UNKNOWN].copy()
@@ -226,16 +247,18 @@ def evaluate(pred_path, results_root="results", plots=True):
                                   median=float(ps.macro_f1.median()), min=float(ps.macro_f1.min()),
                                   max=float(ps.macro_f1.max())),
         time_error=time_error_summary(t, k),
+        excluded_nights=[f"{s}/{n}" for s, n in exclude],
         warnings=warnings,
     )
 
-    out = Path(results_root) / track / pred_path.stem
+    name = pred_path.stem + ("__excl-" + "+".join(f"{s}-{n}" for s, n in exclude) if exclude else "")
+    out = Path(results_root) / track / name
     out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(m, ensure_ascii=False, indent=2))
     ps.to_csv(out / "per_subject.csv", index=False)
     t.to_csv(out / "per_night_time.csv", index=False)
     if plots:
-        title = f"{track}/{pred_path.stem}"
+        title = f"{track}/{name}"
         plot_confusion(m["confusion"], CLASS_NAMES[k], out / "confusion.png", title)
         plot_per_subject(ps, out / "per_subject.png", title)
         plot_bland_altman(t, out / "bland_altman_tst.png", title)
@@ -246,16 +269,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("preds", nargs="+")
     ap.add_argument("--results", default="results")
+    ap.add_argument("--exclude-nights", nargs="*", default=[], metavar="SUBJECT/NIGHT",
+                    help="민감도 분석용. 형식 검사 후 지표에서만 뺄 밤 (예: Bidslab68/2)")
     a = ap.parse_args()
     ok = True
     for p in a.preds:
         try:
-            m = evaluate(p, a.results)
+            m = evaluate(p, a.results, exclude_nights=a.exclude_nights)
         except PredFileError as e:
             print(f"[실패] {p}: {e}", file=sys.stderr)
             ok = False
             continue
-        print(f"{p}: macro-F1 {m['macro_f1']:.4f}  κ {m['kappa']:.4f}  acc {m['accuracy']:.4f}  "
+        tag = f" (제외: {', '.join(m['excluded_nights'])})" if m["excluded_nights"] else ""
+        print(f"{p}{tag}: macro-F1 {m['macro_f1']:.4f}  κ {m['kappa']:.4f}  acc {m['accuracy']:.4f}  "
               f"피험자별 F1 {m['per_subject_macro_f1']['mean']:.3f}±{m['per_subject_macro_f1']['std']:.3f}  "
               f"TST bias {m['time_error']['tst']['bias_min']:+.1f}분")
         for w in m["warnings"]:

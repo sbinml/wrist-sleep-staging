@@ -21,7 +21,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from src.common import io  # noqa: E402
-from src.common.build_cache import AUTO_EXCLUDE, ET, parse_rec_start  # noqa: E402
+from src.common.build_cache import AUTO_EXCLUDE, ET, REC_START_FIX_SEC, parse_rec_start  # noqa: E402
 from src.common.epochs import EPOCH_SEC, to_epoch  # noqa: E402
 
 # 기준 수치 (docs/plan.md 3.2절, docs/common-plan.md 0절)
@@ -30,7 +30,8 @@ EXPECT_LEN_MISMATCH = {("Bidslab01", 4), ("Bidslab30", 6)}
 EXPECT_AUTO_DUP = {frozenset({("Bidslab00", 1), ("Bidslab01", 4)})}
 # subject.md 3절의 4단계 비율(%, Unknown 제외)
 DOC_DIST = dict(Wake=11.0, Light=44.6, Deep=18.5, REM=25.9)
-OFFSET_LIMIT_SEC = 1800  # 첫 표본 − recStart 가 이보다 크게 벗어나면 시간대 오류 의심
+OFFSET_LIMIT_SEC = 1800  # 첫 표본 − recStart 가 이보다 크게 벗어나면 확인 대상
+HOUR_TOL_SEC = 300  # 시작·끝이 함께 ±1시간(±5분) 밀린 밤을 시차 의심으로 본다
 
 
 class Report:
@@ -148,18 +149,41 @@ def check_epochs(rep, jobs):
 # ---------------------------------------------------------------- 4. 시간대
 
 def check_timezone(rep, idx, out):
-    conv = np.array([parse_rec_start(s) for s in idx.rec_start_local])
+    fix = np.array([REC_START_FIX_SEC.get((s, int(n)), 0.0) for s, n in zip(idx.subject, idx.night)])
+    conv = np.array([parse_rec_start(s) for s in idx.rec_start_local]) + fix
     bad = int((np.abs(conv - idx.rec_start.to_numpy()) > 1e-6).sum())
-    rep.add("rec_start = ET 문자열의 UTC 변환", "PASS" if bad == 0 else "FAIL", f"어긋난 밤 {bad}개")
+    rep.add("rec_start = ET 문자열의 UTC 변환 (+보정 목록)", "PASS" if bad == 0 else "FAIL", f"어긋난 밤 {bad}개")
+    ok_fix = np.allclose(idx.rec_start_fix_sec.to_numpy(), fix)
+    fixed = idx[idx.rec_start_fix_sec != 0]
+    rep.add("rec_start 보정이 적용된 밤", "PASS" if ok_fix else "FAIL",
+            ", ".join(f"{s}/{n} {v:+.0f}초" for s, n, v in zip(fixed.subject, fixed.night, fixed.rec_start_fix_sec)) or "없음")
+
+    def hour_shifted(start, end):
+        near = lambda x, h: (x - h).abs() <= HOUR_TOL_SEC
+        return (near(start, 3600) & near(end, 3600)) | (near(start, -3600) & near(end, -3600))
+
+    raw_sus = idx[hour_shifted(idx.watch_start_off_raw, idx.watch_end_off_raw)]
+    raw_set = {(s, int(n)) for s, n in zip(raw_sus.subject, raw_sus.night)}
+    rep.add("원본에서 시작·끝이 함께 약 1시간 밀린 밤 = 보정 목록", "PASS" if raw_set == set(REC_START_FIX_SEC) else "FAIL",
+            ", ".join(f"{s}/{n}" for s, n in sorted(raw_set)) or "없음")
+    post = idx[hour_shifted(idx.watch_start_off, idx.watch_end_off)]
+    rep.add("보정 후 시작·끝이 함께 약 1시간 밀린 밤", "PASS" if post.empty else "FAIL", f"{len(post)}박")
+    rep.section("rec_start 보정",
+                "```\n" + fixed[["subject", "night", "rec_start_local", "rec_start_fix_sec", "watch_start_off_raw",
+                                  "watch_end_off_raw", "watch_start_off", "watch_end_off", "hr_cov", "acc_cov"]].round(1).to_string(index=False) + "\n```")
 
     loc = pd.to_datetime(idx.rec_start_local)
     rep.add("녹화 기간", "INFO", f"{loc.min():%Y-%m-%d} ~ {loc.max():%Y-%m-%d}")
 
-    off = idx[["hr_first", "acc_first"]].min(axis=1)
+    off = idx.watch_start_off
     far = idx[off.abs() > OFFSET_LIMIT_SEC]
     rep.add(f"첫 표본 − recStart 가 ±{OFFSET_LIMIT_SEC}초 안쪽", "PASS" if far.empty else "WARN",
             f"중앙값 {off.median():.0f}초, 범위 {off.min():.0f}~{off.max():.0f}초"
             + ("" if far.empty else f"; 벗어난 밤 {', '.join(f'{s}/{n}' for s, n in zip(far.subject, far.night))}"))
+    end = idx.watch_end_off
+    rep.add("워치 기록 끝 − 라벨 끝", "INFO",
+            f"중앙값 {end.median():.0f}초, ±30분 안쪽 {int((end.abs() <= 1800).sum())}박, "
+            f"라벨 끝보다 하루 이상 더 기록된 밤 {int((end > 86400).sum())}박(여러 밤을 담은 워치 파일)")
 
     dst = idx[idx.dst_day == 1].copy()
     if dst.empty:
@@ -169,7 +193,7 @@ def check_timezone(rep, idx, out):
     dst["utc"] = [dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S") for t in dst.rec_start]
     dst["utc_offset_h"] = [dt.datetime.fromtimestamp(t, ET).utcoffset().total_seconds() / 3600 for t in dst.rec_start]
     normal = off[idx.dst_day == 0]
-    lo, hi = normal.quantile(0.01) - 600, normal.quantile(0.99) + 600
+    lo, hi = normal.median() - 900, normal.median() + 900  # 1시간 오류(±3600초)를 확실히 가르는 폭
     odd = dst[(dst.offset_sec < lo) | (dst.offset_sec > hi)]
     rep.add("서머타임 전환 전후 밤", "PASS" if odd.empty else "FAIL",
             f"{len(dst)}박 검사; 첫 표본 오프셋이 다른 밤 분포({lo:.0f}~{hi:.0f}초)를 벗어난 밤 {len(odd)}개")

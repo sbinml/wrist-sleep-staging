@@ -14,6 +14,7 @@ def collect(results_root="results"):
     for f in sorted(Path(results_root).glob("*/*/metrics.json")):
         m = json.loads(f.read_text())
         row = dict(track=m["track"], model=m["model"], input=m["input"], k=m["k"],
+                   excluded="+".join(m.get("excluded_nights", [])),
                    macro_f1=m["macro_f1"], kappa=m["kappa"], accuracy=m["accuracy"],
                    subj_f1_mean=m["per_subject_macro_f1"]["mean"], subj_f1_std=m["per_subject_macro_f1"]["std"],
                    tst_bias_min=m["time_error"]["tst"]["bias_min"], tst_mae_min=m["time_error"]["tst"]["mae_min"])

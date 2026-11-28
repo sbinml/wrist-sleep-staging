@@ -83,13 +83,19 @@ def main():
             np.savez_compressed(out / subj / f"{night}.npz", rec_start=np.float64(rec_start), **d)
             e = d["label_expert"]
             rows.append(dict(
-                subject=subj, night=night, rec_start=rec_start,
+                subject=subj, night=night, rec_start=rec_start, rec_start_fix_sec=0.0,
                 rec_start_local=pd.Timestamp(rec_start, unit="s", tz="UTC").tz_convert("America/New_York").strftime("%Y-%m-%d %H:%M:%S"),
                 n_epoch=n_epoch, n_auto=len(d["label_auto"]), auto_ok=auto_ok,
                 n_unknown=int((e == UNKNOWN).sum()),
                 **{f"n_{c}": int((e == i).sum()) for i, c in enumerate(["W", "N1", "N2", "N3", "REM"])},
                 n_hr=len(d["hr_t"]), n_acc=len(d["acc_t"]), n_hr_dropped=0, n_acc_dropped=0,
                 hr_first=float(d["hr_t"].min()), acc_first=float(d["acc_t"].min()),
+                hr_last=float(d["hr_t"].max()), acc_last=float(d["acc_t"].max()),
+                hr_cov=1.0, acc_cov=1.0, n_hr_malformed=0, n_acc_malformed=0,
+                watch_start_off=float(min(d["hr_t"].min(), d["acc_t"].min())),
+                watch_end_off=float(max(d["hr_t"].max(), d["acc_t"].max()) - 30 * n_epoch),
+                watch_start_off_raw=float(min(d["hr_t"].min(), d["acc_t"].min())),
+                watch_end_off_raw=float(max(d["hr_t"].max(), d["acc_t"].max()) - 30 * n_epoch),
                 dst_day=int(is_dst_day(rec_start, n_epoch)),
             ))
     pd.DataFrame(rows).to_csv(out / "index.csv", index=False)

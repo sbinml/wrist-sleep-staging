@@ -121,3 +121,20 @@ def test_json_fold_is_int(fake):
     path = save_preds(make_preds(), "t", "jsoncheck", "both", K, good_config(), root=fake / "preds")
     cfg = json.loads(path.with_suffix(".json").read_text())
     assert all(isinstance(s["fold"], int) for s in cfg["splits"])
+
+
+def test_exclude_nights(fake):
+    df = make_preds("random")
+    s, n = df.subject.iloc[0], int(df.night.iloc[0])
+    path = save_preds(df, "t", "excl", "both", K, good_config(), root=fake / "preds")
+    full = evaluate(path, results_root=fake / "results", plots=False)
+    ex = evaluate(path, results_root=fake / "results", plots=False, exclude_nights=[f"{s}/{n}"])
+    n_night = int(((df.subject == s) & (df.night == n) & (df.y_true != UNKNOWN)).sum())
+    assert ex["n_epochs"] == full["n_epochs"] - n_night
+    assert ex["excluded_nights"] == [f"{s}/{n}"]
+    assert (fake / "results" / "t" / f"excl__both__4__excl-{s}-{n}" / "metrics.json").exists()
+    with pytest.raises(PredFileError, match="제외할 밤"):
+        evaluate(path, results_root=fake / "results", plots=False, exclude_nights=["Nobody/1"])
+    # 제외 옵션이 있어도 형식 검사는 전체 기준: 그 밤을 파일에서 빼면 거부
+    with pytest.raises(PredFileError, match="누락"):
+        validate(df[~((df.subject == s) & (df.night == n))], K, good_config())
