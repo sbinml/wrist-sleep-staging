@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.common.build_cache import is_dst_day
 from src.common.labels import UNKNOWN
 
 ACC_HZ = 50.0  # 실제 원본 motion.csv 간격 약 0.02초
@@ -67,7 +68,7 @@ def main():
     rng = np.random.default_rng(a.seed)
     out = Path(a.out)
     rows = []
-    t0 = 1638500000.0  # 2021-12 근처
+    t0 = 1645000000.0  # 2022-02 중순. 날짜가 2022-03-13 서머타임 전환을 걸치게 한다
     for s in range(a.subjects):
         subj = f"Fake{s:02d}"
         (out / subj).mkdir(parents=True, exist_ok=True)
@@ -78,7 +79,7 @@ def main():
             if s == 1 and night == 2:  # 자동 라벨 길이가 다른 밤
                 d["label_auto"] = np.concatenate([d["label_auto"], np.zeros(40, np.int8)])
                 auto_ok = 0
-            rec_start = t0 + 86400 * (7 * s + night)
+            rec_start = t0 + 86400 * (4 * s + night)
             np.savez_compressed(out / subj / f"{night}.npz", rec_start=np.float64(rec_start), **d)
             e = d["label_expert"]
             rows.append(dict(
@@ -87,7 +88,9 @@ def main():
                 n_epoch=n_epoch, n_auto=len(d["label_auto"]), auto_ok=auto_ok,
                 n_unknown=int((e == UNKNOWN).sum()),
                 **{f"n_{c}": int((e == i).sum()) for i, c in enumerate(["W", "N1", "N2", "N3", "REM"])},
-                n_hr=len(d["hr_t"]), n_acc=len(d["acc_t"]), n_hr_dropped=0, n_acc_dropped=0, dst_day=0,
+                n_hr=len(d["hr_t"]), n_acc=len(d["acc_t"]), n_hr_dropped=0, n_acc_dropped=0,
+                hr_first=float(d["hr_t"].min()), acc_first=float(d["acc_t"].min()),
+                dst_day=int(is_dst_day(rec_start, n_epoch)),
             ))
     pd.DataFrame(rows).to_csv(out / "index.csv", index=False)
     subj = sorted({r["subject"] for r in rows})

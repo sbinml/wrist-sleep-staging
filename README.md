@@ -35,6 +35,7 @@ uv run python -m src.common.make_folds                      # data/folds.csv (�
 uv run python -m src.common.baseline                        # preds/baseline/logreg__both__4.parquet
 uv run python -m src.common.evaluate preds/baseline/logreg__both__4.parquet
 uv run python -m src.common.summarize                       # results/summary.csv
+uv run python -m src.common.checks                          # results/checks/report.md (동결 전 검사)
 ```
 
 ## 트랙에서 쓰는 공통 함수
