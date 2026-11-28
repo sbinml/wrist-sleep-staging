@@ -2,6 +2,8 @@
 
 손목 심박·가속도(BID Sleep, PhysioNet v1.0.1) 기반 4단계 수면 분류. 계획은 `docs/`를 본다.
 
+**공통 부분을 받는 사람은 [docs/handoff.md](docs/handoff.md)부터 본다.**
+
 ## 환경
 
 ```
@@ -29,13 +31,15 @@ export WSS_CACHE=data/fake_cache WSS_FOLDS=data/fake_cache/folds.csv
 
 ```
 bash src/common/download.sh 6
-cd data/raw && unzip -q bidsleep-dataset-1.0.1.zip && cd ../..
+cd data/raw && unzip -q bidsleep-dataset-1.0.1.zip \
+  && mv a-multi-night-instantaneous-heart-rate-and-accelerometry-dataset-with-eeg-sleep-stage-labels-1.0.1 bidsleep-dataset-1.0.1 && cd ../..
 uv run python -m src.common.build_cache --raw data/raw/bidsleep-dataset-1.0.1 --out data/cache -j 6
 uv run python -m src.common.make_folds                      # data/folds.csv (커밋 대상)
 uv run python -m src.common.baseline                        # preds/baseline/logreg__both__4.parquet
 uv run python -m src.common.evaluate preds/baseline/logreg__both__4.parquet
 uv run python -m src.common.summarize                       # results/summary.csv
 uv run python -m src.common.checks                          # results/checks/report.md (동결 전 검사)
+uv run python -m src.common.verify_cache                    # 기준 캐시와 내용이 같은지 확인
 ```
 
 ## 트랙에서 쓰는 공통 함수

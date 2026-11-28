@@ -2,6 +2,7 @@
 data/raw/
 data/cache/
 data/fake_cache/
+data/handoff/
 
 # 예측 파일과 결과물 (설정 JSON과 요약표는 커밋 가능)
 preds/**/*.parquet
