@@ -8,7 +8,7 @@
 
 | 무엇 | 어디서 | 내용 |
 |---|---|---|
-| 코드 | GitHub `common/setup` 브랜치 (동결 후 `main`, 태그 `common-v1`) | `src/common/`, `tests/`, `pyproject.toml`, `uv.lock` |
+| 코드 | GitHub `main` 브랜치 (검수 후 태그 `common-v1`으로 동결) | `src/common/`, `tests/`, `pyproject.toml`, `uv.lock` |
 | fold 파일 | 저장소 `data/folds.csv` | 47명 → 5 fold (9/9/10/9/10명) |
 | 공통 캐시 | [구글 드라이브 공유 폴더](https://drive.google.com/drive/folders/1vNW1EskIaVqUdS4Fgz6Y-DeuG8YJDsgx?usp=drive_link)(방법 A) 또는 원본에서 직접 생성(방법 B) | `data/cache/` 253개 `.npz` + `index.csv`, 3.0 GB |
 | 검사 결과 | 저장소 `results/checks/` | `report.md`, 기준 `index.csv`, `cache_manifest.csv`(밤별 내용 해시), 라벨 이동 진단 |
@@ -22,7 +22,6 @@
 
 ```
 git clone https://github.com/sbinml/wrist-sleep-staging.git && cd wrist-sleep-staging
-git checkout common/setup          # 동결 후에는 main
 uv sync                            # Python 3.13, 의존성 설치
 uv run pytest                      # 25개 통과해야 함
 ```
@@ -134,7 +133,7 @@ uv run python -m src.common.summarize          # results/summary.csv
 
 ## 6. 검수 (11/30, 팀원)
 
-아래를 확인하고 결과를 알려 주면 그날 `common-v1`로 동결한다.
+코드는 이미 `main`에 있다. 아래를 확인하고 결과를 알려 주면 그날 `main`에 `common-v1` 태그를 붙여 동결한다. 고칠 점이 나오면 공통 담당자가 별도 PR로 고친 뒤 태그를 붙인다.
 
 - [ ] `uv run pytest` 25개 통과
 - [ ] `verify_cache`가 "같은 캐시" (방법 B로 직접 만들었다면 재현성 확인까지 된 것)
