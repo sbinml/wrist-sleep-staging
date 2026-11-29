@@ -109,7 +109,7 @@ preds/          예측 파일
 epoch은 30초 단위이고 1부터 센다. **밤의 길이는 `len(label_expert)`이다.** 신호도 이 구간 안쪽만 담겨 있다. 공개 원본에서 두 라벨 길이가 다른 밤이 2개(Bidslab01/4: 771 대 935, Bidslab30/6: 851 대 849) 있어서 정답인 전문가 라벨에 맞췄다. 이 두 밤의 자동 라벨은 쓰지 않는다. Bidslab01/4의 자동 라벨은 Bidslab00/1의 것과 똑같은 배열(원본 오류)이고, Bidslab30/6은 어느 epoch끼리 대응하는지 불분명하다. `index.csv`의 `auto_ok=0`으로 표시되며, 자동 라벨 분석과 재학습에서만 빼고 주 실험에는 그대로 쓴다. 2/3/4-class 변환은 `src/common/labels.py`를 쓴다. 보간, 정규화, 특징 추출은 캐시에 없으니 각 트랙에서 한다.
 
 **원본 문제(전체 목록은 common-plan.md 0절).**
-- **Bidslab68/2:** 워치와 라벨 사이에 약 1시간 시차가 있어 캐시에서 보정했다(`rec_start_fix_sec=3600`). 보고서 주 결과는 이 상태로 내고, `evaluate.py --exclude-nights Bidslab68/2`로 이 밤을 뺀 결과도 함께 낸다.
+- **Bidslab68/2:** 워치와 라벨 사이에 약 1시간 시차가 있어 캐시에서 보정했다(`rec_start_fix_sec=3600`). 보고서 주 결과는 이 상태로 내고, `evaluate.py --exclude-nights Bidslab68/2`로 이 밤을 평가에서 제외한 결과도 함께 낸다.
 - **가속도가 잘린 밤:** Bidslab16/2, 42/1, 42/3은 motion.csv가 잘려 가속도가 밤의 일부에만 있다(42/3은 1%).
 - **신호가 빈 epoch:** 워치가 늦게 켜진 밤도 있어 심박이나 가속도가 없는 epoch이 생긴다. 이런 epoch도 예측 행에서 빼지 말고 결측으로 처리한다. 밤별 비율은 `index.csv`의 `hr_cov`, `acc_cov`에 있다.
 
