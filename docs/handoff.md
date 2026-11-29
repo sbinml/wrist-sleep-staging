@@ -80,7 +80,7 @@ npz 바이트가 아니라 배열 내용을 기준 해시(`results/checks/cache_
 
 | 기록 | 문제 | 트랙에서 할 일 |
 |---|---|---|
-| Bidslab68/2 | 워치와 라벨 사이에 약 1시간 시차가 있어 캐시에서 보정했다 | 없음. 보고서 결과는 보정 상태로 내고 `--exclude-nights Bidslab68/2` 결과도 함께 낸다 |
+| Bidslab68/2 | 워치와 라벨 사이에 약 1시간 시차가 있어 캐시에서 보정했다 | 없음. 보고서 결과는 보정 상태로 내고, 이 밤을 평가에서 제외한 결과(`--exclude-nights Bidslab68/2`)도 함께 낸다 |
 | Bidslab01/4, 30/6 | 자동 라벨이 잘못되었거나 대응이 불분명하다 | 자동 라벨 실험(트랙 A)에서 `auto_ok == 0`인 밤을 뺀다 |
 | Bidslab16/2, 42/1, 42/3 | motion.csv가 잘려 가속도가 밤의 일부에만 있다(42/3은 1%) | 결측으로 처리한다 |
 | 여러 밤 | 워치가 늦게 켜지거나 끊겨 신호가 빈 epoch이 있다(`hr_cov`, `acc_cov` 하위 5%가 각각 0.86, 0.81) | **빈 epoch도 예측 행에 넣는다.** 결측 처리는 각 트랙 몫이다 |
@@ -94,17 +94,28 @@ from src.common.split import get_split
 sp = get_split(fold, val_frac=0.15, seed=0)   # sp.train / sp.val / sp.test : 피험자 목록
 ```
 
-**예측 파일.** `save_preds()`로 저장한다. 설정의 `splits`에 fold마다 `sp.to_dict()`를 넣어야 평가 스크립트가 누수를 검사한다.
+**예측 파일.** `save_preds()`로 저장한다. 각 fold에서 **실제로 사용한** `sp.to_dict()`를 모아 `config["splits"]`에 넣는다. 평가 스크립트는 이 목록에서 학습·검증·평가 피험자가 겹치는지 검사한다. 실제 학습에 어떤 피험자를 썼는지는 평가 스크립트가 알 수 없으므로, 학습에 쓴 `sp`를 그대로 기록하는 것이 핵심이다. `splits`가 없으면 경고만 남기고 평가를 계속하므로 누수 검사가 빠진다.
 
 ```python
+import pandas as pd
 from src.common.preds import save_preds
+from src.common.split import get_split
+
+parts, splits = [], []
+for fold in range(5):
+    sp = get_split(fold, val_frac=0.15, seed=0)
+    model = train_model(sp.train, sp.val)        # 트랙 코드: 학습·검증 피험자만 사용
+    parts.append(predict_df(model, sp.test, fold))  # 트랙 코드: 평가 피험자의 모든 epoch 예측
+    splits.append(sp.to_dict())                  # 이 fold에서 실제로 쓴 분할을 기록
+
+df = pd.concat(parts, ignore_index=True)         # 5개 fold를 합쳐야 218,277행이 된다
 save_preds(df, track="seq", model="tcn", inp="both", k=4,
-           config={"seed": 0, "splits": [get_split(f, 0.15).to_dict() for f in range(5)], ...})
+           config={"seed": 0, "splits": splits})
 # → preds/seq/tcn__both__4.parquet + .json
 ```
 
 - `df` 열: `subject, night, epoch, fold, y_true, p_0 … p_{K-1}`
-- 행은 캐시의 모든 (subject, night, epoch), 즉 218,277행이다. Unknown과 신호가 빈 epoch도 넣는다.
+- 행은 캐시의 모든 (subject, night, epoch), 즉 218,277행이다. Unknown과 신호가 빈 epoch도 넣는다. 평가 스크립트는 한 행이라도 빠지면 거부하므로, **한 fold만의 예측 파일은 평가할 수 없다.** 5개 fold를 모두 돌려 합친 뒤 평가한다.
 - `y_true`는 `to_k(label_expert, K)`다. 클래스 순서는 `src/common/labels.py`의 `CLASS_NAMES`를 따른다.
 - 입력 이름은 `hr`, `acc`, `both`, K는 2·3·4·5다.
 
@@ -116,7 +127,7 @@ uv run python -m src.common.evaluate preds/seq/tcn__both__4.parquet --exclude-ni
 uv run python -m src.common.summarize          # results/summary.csv
 ```
 
-평가 스크립트는 행 누락·중복, 틀린 `y_true`, 틀린 fold, 설정의 학습·평가 피험자 겹침, 확률 이상이 있으면 거부한다.
+평가 스크립트는 행 누락·중복, 틀린 `y_true`, 틀린 fold, 설정 JSON `splits`의 학습·검증·평가 피험자 겹침, 확률 이상이 있으면 거부한다. `--exclude-nights`는 다시 학습하지 않고, 같은 예측 파일에서 그 밤만 평가에서 제외해 점수를 다시 낸다(형식 검사는 전체 기준).
 
 **그 밖의 규칙**
 - 전체 데이터에 맞추는 변환(표준화, 결측 대체 등)은 학습 피험자로만 맞춘다. 밤 하나 안에서 하는 정규화는 라벨을 안 쓰면 괜찮다.
@@ -141,7 +152,7 @@ uv run python -m src.common.summarize          # results/summary.csv
 - [ ] 규모: 47명, 253박, 218,277 epoch, 평가 대상 215,914. 분포 W 11.1 / Light 44.6 / Deep 18.5 / REM 25.9%
 - [ ] 시각 정렬: epoch 경계 테스트 통과, 서머타임 전환 전후 2박 정상, 라벨 이동 진단이 0에서 최고(`results/checks/label_shift.png`)
 - [ ] Bidslab68/2 보정 근거(common-plan.md 0절)에 동의한다
-- [ ] 자기 트랙 골격을 실제 캐시로 한 fold 돌려 예측 파일이 평가를 통과한다(가능하면)
+- [ ] 자기 트랙 골격을 실제 캐시로 한 fold 돌려 학습부터 예측 생성까지 된다(가능하면). 공통 평가는 5개 fold 예측을 합친 뒤에 실행한다
 
 `checks`를 직접 다시 돌리려면 기준선 예측 파일을 먼저 만든다.
 
