@@ -10,9 +10,11 @@
 |---|---|---|
 | 코드 | GitHub `common/setup` 브랜치 (동결 후 `main`, 태그 `common-v1`) | `src/common/`, `tests/`, `pyproject.toml`, `uv.lock` |
 | fold 파일 | 저장소 `data/folds.csv` | 47명 → 5 fold (9/9/10/9/10명) |
-| 공통 캐시 | 구글 드라이브 공유 폴더(방법 A) 또는 원본에서 직접 생성(방법 B) | `data/cache/` 253개 `.npz` + `index.csv`, 3.0 GB |
+| 공통 캐시 | [구글 드라이브 공유 폴더](https://drive.google.com/drive/folders/1vNW1EskIaVqUdS4Fgz6Y-DeuG8YJDsgx?usp=drive_link)(방법 A) 또는 원본에서 직접 생성(방법 B) | `data/cache/` 253개 `.npz` + `index.csv`, 3.0 GB |
 | 검사 결과 | 저장소 `results/checks/` | `report.md`, 기준 `index.csv`, `cache_manifest.csv`(밤별 내용 해시), 라벨 이동 진단 |
 | 기준선 결과 | 저장소 `preds/baseline/*.json`, `results/baseline/` | 예측 파일(`.parquet`)은 git에 없으므로 필요하면 다시 만든다(10초) |
+
+캐시는 PhysioNet BID Sleep v1.0.1(Open Data Commons Attribution License v1.0)에서 만든 것이다. 다시 배포하거나 보고서에 쓸 때는 출처를 밝힌다.
 
 원본 데이터는 git에 없다. 원본이 필요하면 `bash src/common/download.sh`로 받는다(6.35 GB).
 
@@ -27,7 +29,7 @@ uv run pytest                      # 25개 통과해야 함
 
 캐시는 둘 중 하나로 받는다.
 
-**방법 A. 캐시 파일을 받는다 (빠름).** 구글 드라이브 공유 폴더에서 `wss-cache-common-v1.tar`(3.1 GB)와 `wss-cache-common-v1.tar.sha256`을 받아 저장소 루트에 두고 푼다.
+**방법 A. 캐시 파일을 받는다 (빠름).** [구글 드라이브 공유 폴더](https://drive.google.com/drive/folders/1vNW1EskIaVqUdS4Fgz6Y-DeuG8YJDsgx?usp=drive_link)에서 `wss-cache-common-v1.tar`(3.1 GB)와 `wss-cache-common-v1.tar.sha256`을 받아 저장소 루트에 두고 푼다.
 
 ```
 shasum -a 256 -c wss-cache-common-v1.tar.sha256    # 5ee22a66ae0d…d830
@@ -121,7 +123,7 @@ uv run python -m src.common.summarize          # results/summary.csv
 - 전체 데이터에 맞추는 변환(표준화, 결측 대체 등)은 학습 피험자로만 맞춘다. 밤 하나 안에서 하는 정규화는 라벨을 안 쓰면 괜찮다.
 - `src/common/`, 캐시, `folds.csv`는 고치지 않는다. 고칠 일이 생기면 둘이 합의한다. agent에게 일을 맡길 때도 수정 금지로 지시한다.
 - 자기 디렉터리(`src/features/` 또는 `src/seq/`)에서만 작업하고, seed를 고정한다.
-- git에는 코드, 설정 JSON(`preds/**/*.json`), 결과 요약(`results/**/*.json`, `*.csv`)만 올린다. 예측 파일(`.parquet`), 모델 가중치(`*.pt`, `*.ckpt` 등), 실험 로그(`wandb/`, `lightning_logs/` 등)는 `.gitignore`로 막혀 있다. 12/7 예측 파일 교환은 구글 드라이브로 한다.
+- git에는 코드, 설정 JSON(`preds/**/*.json`), 결과 요약(`results/**/*.json`, `*.csv`)만 올린다. 예측 파일(`.parquet`), 모델 가중치(`*.pt`, `*.ckpt` 등), 실험 로그(`wandb/`, `lightning_logs/` 등)는 `.gitignore`로 막혀 있다. 12/7 예측 파일 교환은 [같은 구글 드라이브 폴더](https://drive.google.com/drive/folders/1vNW1EskIaVqUdS4Fgz6Y-DeuG8YJDsgx?usp=drive_link)로 한다.
 - 캐시 없이 골격을 짤 때는 가짜 캐시를 쓴다.
   ```
   uv run python -m src.common.make_fake_cache --out data/fake_cache
