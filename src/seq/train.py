@@ -238,7 +238,7 @@ def save_fold(pred, info, model, cfg, fold):
     info = dict(info, weight_bytes=(ck / f"fold{fold}.pt").stat().st_size, config=hparams(cfg))
     pred.to_parquet(out / f"fold{fold}.parquet", index=False)
     (out / f"fold{fold}.json").write_text(json.dumps(info, ensure_ascii=False, indent=2))
-    return out / f"fold{fold}.parquet"
+    return out / f"fold{fold}.parquet", info
 
 
 def parse_model_seed(model):
@@ -260,7 +260,7 @@ def main():
     cfg = Config(model=a.model, inp=a.input, k=a.k, seed=parse_model_seed(a.model), max_epochs=a.max_epochs,
                  class_weight="wce" in a.model.split("-")[1:])
     pred, info, model = train_fold(a.fold, cfg)
-    path = save_fold(pred, info, model, cfg, a.fold)
+    path, info = save_fold(pred, info, model, cfg, a.fold)
     print(f"{path}: best epoch {info['best_epoch']}, val macro-F1 {info['val_macro_f1']:.4f}, "
           f"학습 {info['train_sec']:.0f}초, 추론 {info['infer_sec']:.1f}초, 파라미터 {info['n_params']:,}")
 
