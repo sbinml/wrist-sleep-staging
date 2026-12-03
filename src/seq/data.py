@@ -133,3 +133,20 @@ def pad_batch(xs, ys):
     Y = pad_sequence(ys, batch_first=True, padding_value=UNKNOWN)
     mask = torch.arange(X.shape[1], device=X.device)[None, :] < lengths[:, None]
     return X, Y, mask, lengths
+
+
+def window_index(lengths, b, t, k):
+    """E4 창(docs/partb/plan.md 5.1절). 밤 b의 epoch t(0부터)를 가운데로 한 ±k 창.
+
+    유효 구간 [max(0, t−k), min(n, t+k+1))만 잘라 앞으로 당기고 오른쪽에만 패딩한다.
+    돌려주는 것: idx (N, 2k+1) 밤 안 위치(패딩 자리는 0), mask (N, 2k+1), center (N,) 창 안 가운데 위치.
+    """
+    import torch
+
+    W = 2 * k + 1
+    start = torch.clamp(t - k, min=0)
+    end = torch.minimum(lengths[b], t + k + 1)
+    ar = torch.arange(W, device=t.device)
+    mask = ar[None, :] < (end - start)[:, None]
+    idx = torch.where(mask, start[:, None] + ar[None, :], torch.zeros_like(ar)[None, :])
+    return idx, mask, t - start

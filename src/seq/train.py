@@ -48,11 +48,18 @@ class Config:
     clip: float = 1.0
     class_weight: bool = False  # E6만 True
     augment: bool = None  # None이면 use_augment(model, inp)
+    ctx: int = None  # E4 문맥 ±k. None이면 밤 전체(E1). None이면 모델 이름의 -ctx{k}에서 읽는다
+    ctx_nights: int = 16  # E4 step 하나: 밤 16개 × 가운데 epoch 32개 = 창 512개
+    ctx_centers: int = 32
+    ctx_steps: int = 50  # E4에서 50 step을 1 epoch으로 센다
+    predict_chunk: int = 4096  # E4 예측 때 한 번에 넣는 창 수(메모리만 좌우, 결과는 같다)
     extra: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if self.augment is None:
             self.augment = D.use_augment(self.model, self.inp)
+        if self.ctx is None:
+            self.ctx = parse_model_ctx(self.model)
 
     @property
     def name(self):
@@ -113,9 +120,29 @@ def predict_probs(model, items, cfg, device, batch=16):
         xs = [D.select_input(items[i][0], cfg.inp) for i in idx]
         ys = [items[i][1] for i in idx]
         X, _, mask, lengths = D.pad_batch(xs, ys)
-        P = torch.softmax(model(X, mask, lengths).float(), -1).cpu().numpy()
-        out += [P[j, :int(lengths[j])] for j in range(len(idx))]
+        if cfg.ctx is None:
+            P = torch.softmax(model(X, mask, lengths).float(), -1).cpu().numpy()
+            out += [P[j, :int(lengths[j])] for j in range(len(idx))]
+            continue
+        # E4: 인코더는 밤마다 한 번, 모든 epoch을 가운데로 한 번씩
+        E = model.encoder(X)
+        b = torch.repeat_interleave(torch.arange(len(idx), device=X.device), lengths)
+        t = torch.cat([torch.arange(int(n), device=X.device) for n in lengths])
+        P = torch.cat([torch.softmax(model.window_logits(E, lengths, b[i:i + cfg.predict_chunk],
+                                                         t[i:i + cfg.predict_chunk], cfg.ctx).float(), -1)
+                       for i in range(0, len(b), cfg.predict_chunk)]).cpu().numpy()
+        out += np.split(P, np.cumsum(lengths.cpu().numpy())[:-1])
     return out
+
+
+def sample_centers(known, idx, n_per_night, rng, device):
+    """E4 학습: 배치의 밤마다 알려진 epoch 중 n개를 가운데로 뽑는다(밤 안 중복 없음, 모자라면 중복 허용)."""
+    b, t = [], []
+    for j, i in enumerate(idx):
+        kn = known[i]
+        t.append(rng.choice(kn, size=n_per_night, replace=len(kn) < n_per_night))
+        b.append(np.full(n_per_night, j))
+    return (torch.from_numpy(np.concatenate(b)).to(device), torch.from_numpy(np.concatenate(t)).to(device))
 
 
 def macro_f1(items, probs, k):
@@ -145,7 +172,8 @@ def fit(train_nights, val_nights, std, cfg, device=None, log=print):
     c_in = len(D.INPUT_CHANNELS[cfg.inp])
     model = SeqModel(backbone_name(cfg.model), c_in, cfg.k).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-    spe = math.ceil(len(tr) / cfg.batch_nights)
+    spe = math.ceil(len(tr) / cfg.batch_nights) if cfg.ctx is None else cfg.ctx_steps
+    known = [np.flatnonzero(y.cpu().numpy() != UNKNOWN) for _, y in tr]
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda(cfg.warmup_epochs * spe, cfg.max_epochs * spe))
     weight = torch.tensor(class_weights(train_nights, cfg.k), dtype=torch.float32, device=device) if cfg.class_weight else None
 
@@ -156,7 +184,12 @@ def fit(train_nights, val_nights, std, cfg, device=None, log=print):
     for ep in range(cfg.max_epochs):
         model.train()
         losses = []
-        for idx in _batches(len(tr), cfg.batch_nights, rng):
+        te = time.time()
+        if cfg.ctx is None:
+            batches = _batches(len(tr), cfg.batch_nights, rng)
+        else:
+            batches = [rng.choice(len(tr), size=min(cfg.ctx_nights, len(tr)), replace=False) for _ in range(spe)]
+        for idx in batches:
             xs, ys = [], []
             for i in idx:
                 x, y = tr[i]
@@ -169,15 +202,21 @@ def fit(train_nights, val_nights, std, cfg, device=None, log=print):
                 ys.append(y)
                 seen.add(train_nights[i].subject)
             X, Y, mask, lengths = D.pad_batch(xs, ys)
-            loss = masked_ce(model(X, mask, lengths), Y, weight)
+            if cfg.ctx is None:
+                loss = masked_ce(model(X, mask, lengths), Y, weight)
+            else:  # 손실은 가운데 epoch에만
+                b, t = sample_centers(known, idx, cfg.ctx_centers, rng, device)
+                loss = F.cross_entropy(model.window_logits(model.encoder(X), lengths, b, t, cfg.ctx), Y[b, t], weight=weight)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.clip)
             opt.step()
             sched.step()
             losses.append(loss.item())
+        tv = time.time()
         f1 = macro_f1(va, predict_probs(model, va, cfg, device), cfg.k)
-        hist.append(dict(epoch=ep, train_loss=float(np.mean(losses)), val_macro_f1=f1, sec=round(time.time() - t0, 1)))
+        hist.append(dict(epoch=ep, train_loss=float(np.mean(losses)), val_macro_f1=f1, sec=round(time.time() - t0, 1),
+                         train_epoch_sec=round(tv - te, 2), val_sec=round(time.time() - tv, 2)))
         log(f"epoch {ep:3d}  loss {np.mean(losses):.4f}  val F1 {f1:.4f}  {time.time() - t0:.0f}s")
         if f1 > best["f1"]:
             best = dict(f1=f1, epoch=ep, state=copy.deepcopy(model.state_dict()))
@@ -239,6 +278,14 @@ def save_fold(pred, info, model, cfg, fold):
     pred.to_parquet(out / f"fold{fold}.parquet", index=False)
     (out / f"fold{fold}.json").write_text(json.dumps(info, ensure_ascii=False, indent=2))
     return out / f"fold{fold}.parquet", info
+
+
+def parse_model_ctx(model):
+    """'tcn-ctx80' → 80. 표시가 없으면 None(밤 전체)."""
+    for t in model.split("-")[1:]:
+        if t.startswith("ctx") and t[3:].isdigit():
+            return int(t[3:])
+    return None
 
 
 def parse_model_seed(model):

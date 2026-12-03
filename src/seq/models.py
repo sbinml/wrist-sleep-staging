@@ -88,6 +88,16 @@ class SeqModel(nn.Module):
         """x (B, T, 6, C), mask (B, T) → 로짓 (B, T, K). 패딩 위치의 출력은 쓰지 않는다."""
         return self.head(self.backbone(self.encoder(x), mask, lengths))
 
+    def window_logits(self, E, lengths, b, t, k):
+        """E4: 인코더 출력 E (B, T, 64)에서 ±k 창을 잘라 백본에 넣고 가운데 epoch의 로짓 (N, K).
+
+        인코더는 밤마다 한 번(E를 만들 때)만 돈다. 창의 패딩 위치는 백본 계산에서 빠진다.
+        """
+        from src.seq.data import window_index
+        idx, wmask, center = window_index(lengths, b, t, k)
+        H = self.backbone(E[b[:, None], idx], wmask, wmask.sum(1))
+        return self.head(H[torch.arange(len(b), device=H.device), center])
+
 
 def backbone_name(model):
     """'tcn-noaug' → 'tcn'"""
