@@ -296,6 +296,11 @@
     "clip": 1.0,
     "class_weight": false,
     "augment": true,
+    "ctx": null,
+    "ctx_nights": 16,
+    "ctx_centers": 32,
+    "ctx_steps": 50,
+    "predict_chunk": 4096,
     "extra": {},
     "val_frac": 0.15,
     "split_seed": 0,
@@ -392,7 +397,7 @@
       "best_epoch": 12,
       "val_macro_f1": 0.6663859320447976,
       "epochs_run": 28,
-      "train_sec": 9.0,
+      "train_sec": 8.9,
       "infer_sec": 0.02,
       "steps_per_epoch": 11,
       "n_params": 376516,
@@ -428,7 +433,7 @@
       "best_epoch": 14,
       "val_macro_f1": 0.6675871310019713,
       "epochs_run": 30,
-      "train_sec": 10.0,
+      "train_sec": 10.1,
       "infer_sec": 0.03,
       "steps_per_epoch": 11,
       "n_params": 376516,
@@ -502,5 +507,5 @@
   "model": "tcn",
   "input": "both",
   "k": 4,
-  "saved_at": "2026-12-03 18:25:58"
+  "saved_at": "2026-12-03 18:57:28"
 }

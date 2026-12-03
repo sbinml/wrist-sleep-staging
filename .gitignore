@@ -27,6 +27,7 @@ runs/
 mlruns/
 outputs/
 *.log
+logs/
 
 # 비밀값
 .env

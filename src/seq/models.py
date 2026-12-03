@@ -74,7 +74,85 @@ class TCN(nn.Module):
         return self.norm(h)
 
 
-BACKBONES = {"tcn": TCN}
+class BiLSTM(nn.Module):
+    """2층 양방향 LSTM, 방향당 64. D = 128.
+
+    pack_padded_sequence(enforce_sorted=False)로 밤마다 실제 길이만 돌린다.
+    역방향이 패딩에서 출발하지 않는다. 층 사이 dropout은 nn.LSTM의 것.
+    """
+
+    def __init__(self, d_in=D_ENC, hidden=64, n_layers=2, dropout=DROPOUT):
+        super().__init__()
+        self.lstm = nn.LSTM(d_in, hidden, n_layers, batch_first=True, bidirectional=True, dropout=dropout)
+        self.norm = nn.LayerNorm(2 * hidden)
+        self.d_out = 2 * hidden
+
+    def forward(self, h, mask, lengths=None):
+        from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
+        if lengths is None:
+            lengths = mask.sum(1)
+        packed = pack_padded_sequence(h, lengths.cpu(), batch_first=True, enforce_sorted=False)
+        out, _ = self.lstm(packed)
+        out, _ = pad_packed_sequence(out, batch_first=True, total_length=h.shape[1])
+        return self.norm(out)
+
+
+def rope(x, base=10000.0):
+    """상대 위치 인코딩(RoPE). x (B, H, T, d_head), 위치는 0…T−1.
+
+    두 epoch 사이의 내적이 위치 차이에만 의존하므로, 창의 시작 위치나 오른쪽 패딩 길이가 달라도
+    같은 상대 배치면 같은 결과가 된다.
+    """
+    T, d = x.shape[-2], x.shape[-1]
+    inv = base ** (-torch.arange(0, d, 2, device=x.device, dtype=torch.float64) / d)
+    ang = torch.arange(T, device=x.device, dtype=torch.float64)[:, None] * inv[None, :]
+    cos, sin = ang.cos().to(x.dtype), ang.sin().to(x.dtype)
+    x1, x2 = x[..., 0::2], x[..., 1::2]
+    return torch.stack([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1).flatten(-2)
+
+
+class TransformerBlock(nn.Module):
+    """pre-norm: x + Attn(LN(x)), x + FFN(LN(x)). 패딩 위치는 key에서 뺀다(key_padding_mask)."""
+
+    def __init__(self, d, n_heads, ff=4, dropout=DROPOUT):
+        super().__init__()
+        self.h = n_heads
+        self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.qkv = nn.Linear(d, 3 * d)
+        self.out = nn.Linear(d, d)
+        self.ff = nn.Sequential(nn.Linear(d, ff * d), nn.GELU(), nn.Dropout(dropout), nn.Linear(ff * d, d))
+        self.drop = nn.Dropout(dropout)
+        self.p_attn = dropout
+
+    def forward(self, x, key_ok):
+        B, T, D = x.shape
+        q, k, v = self.qkv(self.ln1(x)).reshape(B, T, 3, self.h, D // self.h).permute(2, 0, 3, 1, 4)
+        q, k = rope(q), rope(k)
+        # key_ok (B, T): True인 key만 본다. (B, 1, 1, T)로 넓혀 모든 query·head에 같은 마스크
+        a = F.scaled_dot_product_attention(q, k, v, attn_mask=key_ok[:, None, None, :],
+                                           dropout_p=self.p_attn if self.training else 0.0)
+        x = x + self.drop(self.out(a.transpose(1, 2).reshape(B, T, D)))
+        return x + self.drop(self.ff(self.ln2(x)))
+
+
+class Transformer(nn.Module):
+    """4층, 64차원, 헤드 4개, RoPE. D = 64. 밤 전체를 본다."""
+
+    def __init__(self, d_in=D_ENC, d=64, n_layers=4, n_heads=4, dropout=DROPOUT):
+        super().__init__()
+        self.proj = nn.Identity() if d_in == d else nn.Linear(d_in, d)
+        self.blocks = nn.ModuleList(TransformerBlock(d, n_heads, dropout=dropout) for _ in range(n_layers))
+        self.norm = nn.LayerNorm(d)
+        self.d_out = d
+
+    def forward(self, h, mask, lengths=None):
+        h = self.proj(h)
+        for b in self.blocks:
+            h = b(h, mask)
+        return self.norm(h)
+
+
+BACKBONES = {"tcn": TCN, "bilstm": BiLSTM, "transformer": Transformer}
 
 
 class SeqModel(nn.Module):
