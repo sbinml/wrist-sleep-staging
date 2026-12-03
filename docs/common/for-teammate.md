@@ -150,4 +150,4 @@ epoch은 30초 단위이고 1부터 센다. **밤의 길이는 `len(label_expert
 | 3. 방법 및 도구 중 모델, 5. 분석 결과, 부록 | 각 트랙 담당 |
 | 6. 고찰 및 모델링 전략 | 같이 |
 
-저장소의 `docs/plan.md`와 `docs/role.md`에 같은 내용이 더 자세히 있다.
+저장소의 `docs/common/plan.md`와 `docs/common/role.md`에 같은 내용이 더 자세히 있다.
