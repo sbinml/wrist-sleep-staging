@@ -1,0 +1,511 @@
+{
+  "seed": 0,
+  "splits": [
+    {
+      "fold": 0,
+      "train": [
+        "Bidslab00",
+        "Bidslab06",
+        "Bidslab07",
+        "Bidslab08",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab11",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab17",
+        "Bidslab19",
+        "Bidslab22",
+        "Bidslab31",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab42",
+        "Bidslab43",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab50",
+        "Bidslab51",
+        "Bidslab56",
+        "Bidslab60",
+        "Bidslab62",
+        "Bidslab63",
+        "Bidslab65",
+        "Bidslab66",
+        "Bidslab68"
+      ],
+      "val": [
+        "Bidslab01",
+        "Bidslab14",
+        "Bidslab16",
+        "Bidslab35",
+        "Bidslab40",
+        "Bidslab49"
+      ],
+      "test": [
+        "Bidslab02",
+        "Bidslab18",
+        "Bidslab20",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab64"
+      ]
+    },
+    {
+      "fold": 1,
+      "train": [
+        "Bidslab00",
+        "Bidslab06",
+        "Bidslab08",
+        "Bidslab11",
+        "Bidslab14",
+        "Bidslab15",
+        "Bidslab16",
+        "Bidslab18",
+        "Bidslab19",
+        "Bidslab20",
+        "Bidslab22",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab35",
+        "Bidslab38",
+        "Bidslab40",
+        "Bidslab42",
+        "Bidslab43",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab51",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab56",
+        "Bidslab60",
+        "Bidslab62",
+        "Bidslab64",
+        "Bidslab65",
+        "Bidslab66"
+      ],
+      "val": [
+        "Bidslab02",
+        "Bidslab13",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab50",
+        "Bidslab63"
+      ],
+      "test": [
+        "Bidslab01",
+        "Bidslab07",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab17",
+        "Bidslab31",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab68"
+      ]
+    },
+    {
+      "fold": 2,
+      "train": [
+        "Bidslab01",
+        "Bidslab02",
+        "Bidslab06",
+        "Bidslab08",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab11",
+        "Bidslab16",
+        "Bidslab18",
+        "Bidslab20",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab35",
+        "Bidslab39",
+        "Bidslab40",
+        "Bidslab41",
+        "Bidslab42",
+        "Bidslab43",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab62",
+        "Bidslab63",
+        "Bidslab64",
+        "Bidslab65",
+        "Bidslab66",
+        "Bidslab68"
+      ],
+      "val": [
+        "Bidslab07",
+        "Bidslab14",
+        "Bidslab17",
+        "Bidslab31",
+        "Bidslab50",
+        "Bidslab60"
+      ],
+      "test": [
+        "Bidslab00",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab19",
+        "Bidslab22",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab51",
+        "Bidslab56"
+      ]
+    },
+    {
+      "fold": 3,
+      "train": [
+        "Bidslab00",
+        "Bidslab01",
+        "Bidslab07",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab14",
+        "Bidslab16",
+        "Bidslab17",
+        "Bidslab18",
+        "Bidslab19",
+        "Bidslab20",
+        "Bidslab22",
+        "Bidslab30",
+        "Bidslab31",
+        "Bidslab32",
+        "Bidslab34",
+        "Bidslab35",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab42",
+        "Bidslab44",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab50",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab56",
+        "Bidslab63",
+        "Bidslab68"
+      ],
+      "val": [
+        "Bidslab02",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab45",
+        "Bidslab51",
+        "Bidslab64"
+      ],
+      "test": [
+        "Bidslab06",
+        "Bidslab08",
+        "Bidslab11",
+        "Bidslab40",
+        "Bidslab43",
+        "Bidslab60",
+        "Bidslab62",
+        "Bidslab65",
+        "Bidslab66"
+      ]
+    },
+    {
+      "fold": 4,
+      "train": [
+        "Bidslab00",
+        "Bidslab01",
+        "Bidslab02",
+        "Bidslab06",
+        "Bidslab07",
+        "Bidslab08",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab11",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab17",
+        "Bidslab18",
+        "Bidslab19",
+        "Bidslab20",
+        "Bidslab22",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab43",
+        "Bidslab51",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab56",
+        "Bidslab62",
+        "Bidslab65",
+        "Bidslab66"
+      ],
+      "val": [
+        "Bidslab31",
+        "Bidslab40",
+        "Bidslab55",
+        "Bidslab60",
+        "Bidslab64",
+        "Bidslab68"
+      ],
+      "test": [
+        "Bidslab14",
+        "Bidslab16",
+        "Bidslab35",
+        "Bidslab42",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab50",
+        "Bidslab63"
+      ]
+    }
+  ],
+  "hparams": {
+    "model": "tcn-ctx5",
+    "inp": "both",
+    "k": 4,
+    "seed": 0,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "warmup_epochs": 5,
+    "max_epochs": 100,
+    "patience": 15,
+    "batch_nights": 16,
+    "clip": 1.0,
+    "class_weight": false,
+    "augment": true,
+    "ctx": 5,
+    "ctx_nights": 16,
+    "ctx_centers": 32,
+    "ctx_steps": 50,
+    "predict_chunk": 4096,
+    "extra": {},
+    "val_frac": 0.15,
+    "split_seed": 0,
+    "enc_hidden": 32,
+    "dropout": 0.1,
+    "aug_p": 0.5,
+    "aug_span": [
+      10,
+      240
+    ],
+    "torch": "2.15.0+cu132"
+  },
+  "device": "cuda",
+  "n_params": 376516,
+  "weight_bytes": 1529725,
+  "train_sec_total": 147.4,
+  "infer_sec_total": 0.35,
+  "wall_sec": 148.3,
+  "folds": [
+    {
+      "fold": 0,
+      "best_epoch": 33,
+      "val_macro_f1": 0.5874416373185014,
+      "epochs_run": 49,
+      "train_sec": 33.4,
+      "infer_sec": 0.07,
+      "steps_per_epoch": 50,
+      "n_params": 376516,
+      "weight_bytes": 1529725,
+      "n_aug_nights": 19664,
+      "n_test_rows": 43686,
+      "standardizer": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "act",
+          "dang"
+        ],
+        "mean": [
+          -0.10388388106036882,
+          0.015457858477793475,
+          -0.3292575437483598,
+          -5.782467491478304,
+          0.16284106871461915
+        ],
+        "std": [
+          0.4098549861872237,
+          0.5723934802954491,
+          0.6158843424918783,
+          0.7353116494568965,
+          0.5658966279404748
+        ]
+      }
+    },
+    {
+      "fold": 1,
+      "best_epoch": 24,
+      "val_macro_f1": 0.5107078030207719,
+      "epochs_run": 40,
+      "train_sec": 26.8,
+      "infer_sec": 0.07,
+      "steps_per_epoch": 50,
+      "n_params": 376516,
+      "weight_bytes": 1529725,
+      "n_aug_nights": 16106,
+      "n_test_rows": 42948,
+      "standardizer": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "act",
+          "dang"
+        ],
+        "mean": [
+          -0.1002846814344388,
+          -0.016331986818227156,
+          -0.33362021686069415,
+          -5.759671133603735,
+          0.16420902756851585
+        ],
+        "std": [
+          0.4214381942421886,
+          0.5477618257470752,
+          0.6293037183721528,
+          0.7206469292399814,
+          0.5574923920674147
+        ]
+      }
+    },
+    {
+      "fold": 2,
+      "best_epoch": 20,
+      "val_macro_f1": 0.5482869291089635,
+      "epochs_run": 36,
+      "train_sec": 24.3,
+      "infer_sec": 0.07,
+      "steps_per_epoch": 50,
+      "n_params": 376516,
+      "weight_bytes": 1529725,
+      "n_aug_nights": 14528,
+      "n_test_rows": 44264,
+      "standardizer": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "act",
+          "dang"
+        ],
+        "mean": [
+          -0.11031488745068463,
+          -0.00536118977735337,
+          -0.3313712632203893,
+          -5.759425699140455,
+          0.16069860498575644
+        ],
+        "std": [
+          0.40932413673059953,
+          0.5536437256970147,
+          0.6324322875704136,
+          0.7103296927484107,
+          0.5483299831279479
+        ]
+      }
+    },
+    {
+      "fold": 3,
+      "best_epoch": 35,
+      "val_macro_f1": 0.5431082563390555,
+      "epochs_run": 51,
+      "train_sec": 34.4,
+      "infer_sec": 0.07,
+      "steps_per_epoch": 50,
+      "n_params": 376516,
+      "weight_bytes": 1529725,
+      "n_aug_nights": 20436,
+      "n_test_rows": 42922,
+      "standardizer": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "act",
+          "dang"
+        ],
+        "mean": [
+          -0.1372888868105978,
+          0.00107514698615879,
+          -0.32638975176076374,
+          -5.742300846655562,
+          0.1675824286018939
+        ],
+        "std": [
+          0.40033710408858936,
+          0.5641326893275993,
+          0.6251460482868184,
+          0.7327932875538606,
+          0.568828472535023
+        ]
+      }
+    },
+    {
+      "fold": 4,
+      "best_epoch": 26,
+      "val_macro_f1": 0.5566949251636485,
+      "epochs_run": 42,
+      "train_sec": 28.5,
+      "infer_sec": 0.07,
+      "steps_per_epoch": 50,
+      "n_params": 376516,
+      "weight_bytes": 1529725,
+      "n_aug_nights": 16904,
+      "n_test_rows": 44457,
+      "standardizer": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "act",
+          "dang"
+        ],
+        "mean": [
+          -0.14249206319438823,
+          0.027387343980810636,
+          -0.34370825361440777,
+          -5.763768179929957,
+          0.16070667259423035
+        ],
+        "std": [
+          0.4002175170565592,
+          0.5676075164012415,
+          0.6106468001415492,
+          0.7283532115155208,
+          0.5612602536518113
+        ]
+      }
+    }
+  ],
+  "cache": "data/cache",
+  "folds_file": "data/folds.csv",
+  "track": "seq",
+  "model": "tcn-ctx5",
+  "input": "both",
+  "k": 4,
+  "saved_at": "2026-12-03 20:12:14"
+}

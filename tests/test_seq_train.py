@@ -14,7 +14,7 @@ from src.seq.build_seq_cache import CH, seq_cache_dir  # noqa: E402
 from src.seq.models import SeqModel  # noqa: E402
 from src.seq.train import Config, fit, masked_ce, predict_probs, set_seed, to_tensors, train_fold  # noqa: E402
 
-BACKBONES = ["tcn"]
+BACKBONES = ["tcn", "bilstm", "transformer"]
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 need_cache = pytest.mark.skipif(not (seq_cache_dir() / "meta.json").exists(), reason="시퀀스 캐시 없음")
 

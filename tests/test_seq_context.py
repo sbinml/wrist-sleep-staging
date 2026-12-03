@@ -8,7 +8,7 @@ from src.seq import data as D  # noqa: E402
 from src.seq.models import SeqModel  # noqa: E402
 from src.seq.train import Config, fit, predict_probs, set_seed, to_tensors  # noqa: E402
 
-BACKBONES = ["tcn"]
+BACKBONES = ["tcn", "bilstm", "transformer"]
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
