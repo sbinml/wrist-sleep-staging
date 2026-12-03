@@ -1,8 +1,8 @@
 # wrist-sleep-staging
 
-손목 심박·가속도(BID Sleep, PhysioNet v1.0.1) 기반 4단계 수면 분류. 계획은 `docs/`를 본다.
+손목 심박·가속도(BID Sleep, PhysioNet v1.0.1) 기반 4단계 수면 분류. 공통 문서는 `docs/common/`, 트랙 B 계획은 [docs/partb/plan.md](docs/partb/plan.md)를 본다.
 
-**공통 부분을 받는 사람은 [docs/handoff.md](docs/handoff.md)부터 본다.**
+**공통 부분을 받는 사람은 [docs/common/handoff.md](docs/common/handoff.md)부터 본다.**
 
 ## 환경
 
