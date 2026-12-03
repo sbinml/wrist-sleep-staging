@@ -16,7 +16,20 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+seq = [
+    "torch>=2.15.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+# 트랙 B 전용 (docs/partb/plan.md 9절). uv run --group seq … 로 실행한다.
+# RTX 5070 Ti(Blackwell)는 최신 CUDA 빌드가 필요해서 PyTorch CUDA 인덱스를 쓴다.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu132" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
