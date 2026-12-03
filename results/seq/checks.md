@@ -91,3 +91,19 @@
 **E4(`tcn`) 예상.** k = 80은 epoch당 약 6.1초라 fold당 최대 100 epoch이면 10분, 5개 fold면 최대 51분이다. 비용은 창 길이(2k+1)에 거의 비례하므로 7개 k의 합은 k = 80의 약 2배, 최대 약 1시간 40분이다. E1에서처럼 조기 종료가 30 epoch 안팎에서 걸리면 그 3분의 1 정도다. 세 백본 21회의 시간은 12/4에 `bilstm`·`transformer`를 재고 확정한다.
 
 **구현 중 고친 것.** 분할 예측 테스트가 TF32 때문에 1e-5를 넘었다. 테스트에서 `set_seed`(TF32 끔)를 부르도록 고쳤다. 학습·예측 코드는 원래 `set_seed`를 거친다.
+
+## `bilstm`·`transformer` 구현과 시간 측정 (12/3)
+
+`models.py`에 `BiLSTM`(2층, 방향당 64, `pack_padded_sequence(enforce_sorted=False)`)과 `Transformer`(4층, 64차원, 헤드 4개, RoPE, pre-norm, FFN 256, key 마스크)를 넣었다. 10절 테스트를 세 백본 모두 통과한다(`tests/test_seq_train.py`, `tests/test_seq_context.py`의 `BACKBONES`). GPU의 attention과 LSTM도 같은 seed에서 비트 단위로 재현된다.
+
+fold 0 측정. E1은 실제 학습 한 번, E4는 2 epoch을 돌린 두 번째 epoch 값.
+
+| 백본 | 파라미터 | E1 fold 0 학습 (최고 epoch) | E1 검증 macro-F1 | E4 k = 80 학습 1 epoch | E4 k = 80 검증 1회 | E4 메모리 |
+|---|---:|---|---|---|---|---|
+| `tcn` | 376,516 | 9초 (11) | 0.706 | 5.0초 | 1.1초 | 1.5 GiB |
+| `bilstm` | 170,692 | 36초 (46) | 0.674 | 1.9초 | 0.2초 | 2.6 GiB |
+| `transformer` | 204,356 | 15초 (21) | 0.649 | 2.6초 | 0.8초 | 2.9 GiB |
+
+**5절 실행 수 확정: 51회를 줄이지 않는다.** 실행 하나(5개 fold)는 E1 방식으로 `tcn` 약 50초, `bilstm` 약 3분, `transformer` 약 1분 20초라 E1·E2·E3·E6(30회)이 합쳐 약 1시간이다. E4 21회는 모든 fold가 100 epoch을 다 도는 최악의 경우 `tcn` 약 1시간 40분, `bilstm` 약 35분, `transformer` 약 1시간으로 약 3시간 20분이다. 전체 최악 약 4시간 30분이라 12/4 밤과 12/5 밤에 충분히 들어간다. 8절의 축소 순서는 쓰지 않는다.
+
+`tcn`이 E4에서 가장 느린 이유: 창 길이가 161인데 팽창 conv는 dilation 256까지 9블록을 모두 돈다. 결과는 같고 시간만 든다. 설정은 고정이므로 그대로 둔다.
