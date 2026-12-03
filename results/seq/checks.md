@@ -107,3 +107,7 @@ fold 0 측정. E1은 실제 학습 한 번, E4는 2 epoch을 돌린 두 번째 e
 **5절 실행 수 확정: 51회를 줄이지 않는다.** 실행 하나(5개 fold)는 E1 방식으로 `tcn` 약 50초, `bilstm` 약 3분, `transformer` 약 1분 20초라 E1·E2·E3·E6(30회)이 합쳐 약 1시간이다. E4 21회는 모든 fold가 100 epoch을 다 도는 최악의 경우 `tcn` 약 1시간 40분, `bilstm` 약 35분, `transformer` 약 1시간으로 약 3시간 20분이다. 전체 최악 약 4시간 30분이라 12/4 밤과 12/5 밤에 충분히 들어간다. 8절의 축소 순서는 쓰지 않는다.
 
 `tcn`이 E4에서 가장 느린 이유: 창 길이가 161인데 팽창 conv는 dilation 256까지 9블록을 모두 돈다. 결과는 같고 시간만 든다. 설정은 고정이므로 그대로 둔다.
+
+## E1·E6 실행 (12/3)
+
+`uv run --group seq python -m src.seq.run --evaluate --model tcn tcn-s1 tcn-s2 bilstm … transformer-wce` 12회, 약 22분. 모두 평가 스크립트를 통과했고 경고가 없다. `tcn` seed 0은 P5 실행과 macro-F1 0.6622로 같다(코드가 바뀐 뒤 다시 돌려도 재현). 결과는 `results/summary.csv`.
