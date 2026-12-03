@@ -1,0 +1,423 @@
+{
+  "best_epoch": 17,
+  "val_macro_f1": 0.5204432257269994,
+  "epochs_run": 33,
+  "train_sec": 14.0,
+  "steps_per_epoch": 50,
+  "n_params": 204356,
+  "train_subjects_seen": [
+    "Bidslab01",
+    "Bidslab02",
+    "Bidslab06",
+    "Bidslab08",
+    "Bidslab09",
+    "Bidslab10",
+    "Bidslab11",
+    "Bidslab16",
+    "Bidslab18",
+    "Bidslab20",
+    "Bidslab30",
+    "Bidslab32",
+    "Bidslab35",
+    "Bidslab39",
+    "Bidslab40",
+    "Bidslab41",
+    "Bidslab42",
+    "Bidslab43",
+    "Bidslab44",
+    "Bidslab45",
+    "Bidslab47",
+    "Bidslab49",
+    "Bidslab52",
+    "Bidslab53",
+    "Bidslab55",
+    "Bidslab62",
+    "Bidslab63",
+    "Bidslab64",
+    "Bidslab65",
+    "Bidslab66",
+    "Bidslab68"
+  ],
+  "n_aug_nights": 13319,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 1.3820330500602722,
+      "val_macro_f1": 0.27373989934416176,
+      "sec": 0.4,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 1,
+      "train_loss": 1.1683980774879457,
+      "val_macro_f1": 0.38747323299260955,
+      "sec": 0.8,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1411349558830262,
+      "val_macro_f1": 0.3955546168569835,
+      "sec": 1.3,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0948019194602967,
+      "val_macro_f1": 0.4363476376806107,
+      "sec": 1.7,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.0735324537754058,
+      "val_macro_f1": 0.4643285849678707,
+      "sec": 2.1,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.0658756327629089,
+      "val_macro_f1": 0.46458905131307715,
+      "sec": 2.5,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.0554547750949859,
+      "val_macro_f1": 0.4446777909119496,
+      "sec": 3.0,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.046529848575592,
+      "val_macro_f1": 0.4825972926291726,
+      "sec": 3.4,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.039445346593857,
+      "val_macro_f1": 0.4934869556500097,
+      "sec": 3.8,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.03327796459198,
+      "val_macro_f1": 0.5013026748658402,
+      "sec": 4.2,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.0260078644752502,
+      "val_macro_f1": 0.4971589409522678,
+      "sec": 4.7,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.0191615808010102,
+      "val_macro_f1": 0.5026876307589225,
+      "sec": 5.1,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.024273588657379,
+      "val_macro_f1": 0.5017159114966501,
+      "sec": 5.5,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.024772584438324,
+      "val_macro_f1": 0.5001256240214662,
+      "sec": 5.9,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.0055437874794007,
+      "val_macro_f1": 0.50020433250618,
+      "sec": 6.4,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 15,
+      "train_loss": 1.0098539793491363,
+      "val_macro_f1": 0.49698131107949783,
+      "sec": 6.8,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 16,
+      "train_loss": 1.023628032207489,
+      "val_macro_f1": 0.4915805830198177,
+      "sec": 7.2,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 17,
+      "train_loss": 1.0130172634124757,
+      "val_macro_f1": 0.5204432257269994,
+      "sec": 7.6,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 18,
+      "train_loss": 1.010995361804962,
+      "val_macro_f1": 0.4830591640301113,
+      "sec": 8.0,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.9981008732318878,
+      "val_macro_f1": 0.4951210127939343,
+      "sec": 8.5,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 20,
+      "train_loss": 1.0012601029872894,
+      "val_macro_f1": 0.5163405215714327,
+      "sec": 8.9,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 21,
+      "train_loss": 1.0014968526363373,
+      "val_macro_f1": 0.4885501284157503,
+      "sec": 9.3,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.9974746346473694,
+      "val_macro_f1": 0.5059936877759484,
+      "sec": 9.7,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.9861322653293609,
+      "val_macro_f1": 0.4884122726797857,
+      "sec": 10.2,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.9970433938503266,
+      "val_macro_f1": 0.48268845962391327,
+      "sec": 10.6,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.9819011092185974,
+      "val_macro_f1": 0.490088349582054,
+      "sec": 11.0,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.9790200674533844,
+      "val_macro_f1": 0.4901748936298123,
+      "sec": 11.4,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.9929687643051147,
+      "val_macro_f1": 0.4908320433521217,
+      "sec": 11.9,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.9805721437931061,
+      "val_macro_f1": 0.48057225817100657,
+      "sec": 12.3,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.9864383804798126,
+      "val_macro_f1": 0.49119188041940465,
+      "sec": 12.7,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.9771624624729156,
+      "val_macro_f1": 0.4991665094866394,
+      "sec": 13.1,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 31,
+      "train_loss": 0.975382536649704,
+      "val_macro_f1": 0.49248192640557004,
+      "sec": 13.6,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    },
+    {
+      "epoch": 32,
+      "train_loss": 0.964696546792984,
+      "val_macro_f1": 0.4953574366285291,
+      "sec": 14.0,
+      "train_epoch_sec": 0.37,
+      "val_sec": 0.05
+    }
+  ],
+  "fold": 2,
+  "split": {
+    "fold": 2,
+    "train": [
+      "Bidslab01",
+      "Bidslab02",
+      "Bidslab06",
+      "Bidslab08",
+      "Bidslab09",
+      "Bidslab10",
+      "Bidslab11",
+      "Bidslab16",
+      "Bidslab18",
+      "Bidslab20",
+      "Bidslab30",
+      "Bidslab32",
+      "Bidslab35",
+      "Bidslab39",
+      "Bidslab40",
+      "Bidslab41",
+      "Bidslab42",
+      "Bidslab43",
+      "Bidslab44",
+      "Bidslab45",
+      "Bidslab47",
+      "Bidslab49",
+      "Bidslab52",
+      "Bidslab53",
+      "Bidslab55",
+      "Bidslab62",
+      "Bidslab63",
+      "Bidslab64",
+      "Bidslab65",
+      "Bidslab66",
+      "Bidslab68"
+    ],
+    "val": [
+      "Bidslab07",
+      "Bidslab14",
+      "Bidslab17",
+      "Bidslab31",
+      "Bidslab50",
+      "Bidslab60"
+    ],
+    "test": [
+      "Bidslab00",
+      "Bidslab13",
+      "Bidslab15",
+      "Bidslab19",
+      "Bidslab22",
+      "Bidslab34",
+      "Bidslab36",
+      "Bidslab38",
+      "Bidslab51",
+      "Bidslab56"
+    ]
+  },
+  "standardizer": {
+    "channels": [
+      "ax",
+      "ay",
+      "az",
+      "act",
+      "dang"
+    ],
+    "mean": [
+      -0.11031488745068463,
+      -0.00536118977735337,
+      -0.3313712632203893,
+      -5.759425699140455,
+      0.16069860498575644
+    ],
+    "std": [
+      0.40932413673059953,
+      0.5536437256970147,
+      0.6324322875704136,
+      0.7103296927484107,
+      0.5483299831279479
+    ]
+  },
+  "infer_sec": 0.08,
+  "n_test_rows": 44264,
+  "device": "cuda",
+  "weight_bytes": 834613,
+  "config": {
+    "model": "transformer-ctx2",
+    "inp": "both",
+    "k": 4,
+    "seed": 0,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "warmup_epochs": 5,
+    "max_epochs": 100,
+    "patience": 15,
+    "batch_nights": 16,
+    "clip": 1.0,
+    "class_weight": false,
+    "augment": true,
+    "ctx": 2,
+    "ctx_nights": 16,
+    "ctx_centers": 32,
+    "ctx_steps": 50,
+    "predict_chunk": 4096,
+    "extra": {},
+    "val_frac": 0.15,
+    "split_seed": 0,
+    "enc_hidden": 32,
+    "dropout": 0.1,
+    "aug_p": 0.5,
+    "aug_span": [
+      10,
+      240
+    ],
+    "torch": "2.15.0+cu132"
+  }
+}
