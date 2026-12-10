@@ -65,9 +65,9 @@ def test_fold_standardizer_uses_train_subjects_only(monkeypatch):
     used = []
     orig = D.Standardizer.fit
     monkeypatch.setattr(D.Standardizer, "fit", lambda self, ns: used.extend(ns) or orig(self, ns))
-    monkeypatch.setattr("src.track_b.train.fit", lambda tr, va, std, cfg, device, log: (_Stub(), dict(
+    monkeypatch.setattr("src.track_b.train.fit", lambda tr, va, std, cfg, device, log, **kw: (_Stub(), dict(
         train_subjects_seen=sorted({n.subject for n in tr}))))
-    monkeypatch.setattr("src.track_b.train.predict_probs", lambda m, items, cfg, device: [
+    monkeypatch.setattr("src.track_b.train.predict_probs", lambda m, items, cfg, device, **kw: [
         np.full((len(y), cfg.k), 1 / cfg.k, np.float32) for _, y in items])
     train_fold(0, Config(), nights=nights, device=torch.device("cpu"))
     assert {n.subject for n in used} == set(sp.train)

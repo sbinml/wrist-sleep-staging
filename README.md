@@ -67,6 +67,32 @@ uv run python -m src.common.evaluate preds/integration/avg__both__4.parquet
 
 트랙 A 쪽 입력 `preds/track_a/features-valbest__both__4.parquet`은 git에 없으므로 구글 드라이브에서 받아 둔다.
 
+## 통합: 연결 실험
+
+트랙 A의 단일 epoch 특징 7개를 트랙 B의 `tcn`에 넣는다. epoch 인코더 자리에 `Linear(7→64) + LayerNorm`을 두고, 백본과 학습 규약은 트랙 B의 것을 그대로 쓴다. 같은 특징을 밤 전체를 보는 모델에 넣으면 얼마나 오르는지 본다. 비교 대상은 `preds/track_b/tcn-noaug__both__4`다.
+
+```
+uv run --group track_b python -m src.integration.connect --evaluate   # preds/integration/tcn-featA__both__4.parquet
+uv run --group track_b python -m src.integration.connect --model tcn-featA-s1 tcn-featA-s2 tcn-featA-zero --evaluate
+uv run --group track_b python -m src.track_b.run --model tcn-noaug-s1 tcn-noaug-s2 --evaluate
+uv run python -m src.integration.report                               # results/integration/report.md
+```
+
+둘째와 셋째 줄은 해석에 필요한 추가 실행이다. `-s1`, `-s2`는 seed를 바꾼 것이고, `-zero`는 특징을 모두 0으로 넣은 대조군이다.
+
+입력 `data/track_a/track_a_epoch_features.parquet`도 git에 없으므로 구글 드라이브에서 받아 둔다.
+
+결과(macro-F1 0.646, 문맥 없는 같은 특징은 0.33~0.34)를 읽을 때 주의할 점이 있다. 표는 [results/integration/report.md](results/integration/report.md) 3절에 있다.
+
+- **오른 폭이 모두 이웃 epoch 문맥의 효과는 아니다.** 밤 전체를 보는 모델은 밤 안의 위치도 쓴다. 특징을 모두 0으로 넣은 대조군(`tcn-featA-zero`)이 0.460이다. 트랙 B의 같은 점검은 `results/track_b/checks.md`에 있다.
+- **밤 전체에서 두 입력의 macro-F1은 구분되지 않는다.** seed 3개 평균으로 `tcn-featA` 0.649, `tcn-noaug` 0.652이고 seed마다 부호가 바뀐다. Wake의 F1은 세 seed 모두 `tcn-featA`가 낮다(0.61 대 0.65).
+- **두 입력은 심박의 정규화가 다르다.** 트랙 A 특징의 심박은 bpm 값 그대로이고 트랙 B 입력은 밤 단위 z-score다.
+
+아래 둘은 결과를 검증하면서 seed 0으로 한 번씩 돌려 본 값이고, 실행 결과가 저장소에 없다.
+
+- 문맥을 ±20 epoch 이하로 제한하면 트랙 A 특징이 0.04~0.05 낮고, 심박을 밤 단위로 정규화하면 이 차이가 없어진다.
+- 계획 7절에는 "선형층"이라고만 적었다. LayerNorm을 빼도 0.644로 같다.
+
 ## 트랙에서 쓰는 공통 함수
 
 | 함수 | 용도 |

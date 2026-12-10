@@ -112,12 +112,12 @@ def _batches(n, size, rng):
 
 
 @torch.no_grad()
-def predict_probs(model, items, cfg, device, batch=16):
+def predict_probs(model, items, cfg, device, batch=16, select=D.select_input):
     """밤마다 (n_epoch, K) 확률. 패딩은 잘라 낸다."""
     model.eval()
     out = []
     for idx in _batches(len(items), batch, None):
-        xs = [D.select_input(items[i][0], cfg.inp) for i in idx]
+        xs = [select(items[i][0], cfg.inp) for i in idx]
         ys = [items[i][1] for i in idx]
         X, _, mask, lengths = D.pad_batch(xs, ys)
         if cfg.ctx is None:
@@ -162,15 +162,21 @@ def lr_lambda(warmup_steps, total_steps):
     return f
 
 
-def fit(train_nights, val_nights, std, cfg, device=None, log=print):
-    """학습 밤으로 학습, 검증 밤으로 조기 종료. 최고 시점의 가중치를 담은 모델과 기록을 돌려준다."""
+def fit(train_nights, val_nights, std, cfg, device=None, log=print, build_model=None, select=D.select_input):
+    """학습 밤으로 학습, 검증 밤으로 조기 종료. 최고 시점의 가중치를 담은 모델과 기록을 돌려준다.
+
+    build_model(cfg), select(x, inp)는 입력과 인코더를 바꾸는 실험용이다(src/integration/connect.py).
+    주지 않으면 시퀀스 캐시 입력과 SeqModel을 쓴다.
+    """
     device = device or default_device()
     set_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     tr = to_tensors(train_nights, std, cfg, device)
     va = to_tensors(val_nights, std, cfg, device)
-    c_in = len(D.INPUT_CHANNELS[cfg.inp])
-    model = SeqModel(backbone_name(cfg.model), c_in, cfg.k).to(device)
+    if build_model is None:
+        model = SeqModel(backbone_name(cfg.model), len(D.INPUT_CHANNELS[cfg.inp]), cfg.k).to(device)
+    else:
+        model = build_model(cfg).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
     spe = math.ceil(len(tr) / cfg.batch_nights) if cfg.ctx is None else cfg.ctx_steps
     known = [np.flatnonzero(y.cpu().numpy() != UNKNOWN) for _, y in tr]
@@ -198,7 +204,7 @@ def fit(train_nights, val_nights, std, cfg, device=None, log=print):
                     if info is not None:
                         x = torch.from_numpy(x_np).to(device)
                         n_aug += 1
-                xs.append(D.select_input(x, cfg.inp))
+                xs.append(select(x, cfg.inp))
                 ys.append(y)
                 seen.add(train_nights[i].subject)
             X, Y, mask, lengths = D.pad_batch(xs, ys)
@@ -214,7 +220,7 @@ def fit(train_nights, val_nights, std, cfg, device=None, log=print):
             sched.step()
             losses.append(loss.item())
         tv = time.time()
-        f1 = macro_f1(va, predict_probs(model, va, cfg, device), cfg.k)
+        f1 = macro_f1(va, predict_probs(model, va, cfg, device, select=select), cfg.k)
         hist.append(dict(epoch=ep, train_loss=float(np.mean(losses)), val_macro_f1=f1, sec=round(time.time() - t0, 1),
                          train_epoch_sec=round(tv - te, 2), val_sec=round(time.time() - tv, 2)))
         log(f"epoch {ep:3d}  loss {np.mean(losses):.4f}  val F1 {f1:.4f}  {time.time() - t0:.0f}s")
@@ -230,23 +236,25 @@ def fit(train_nights, val_nights, std, cfg, device=None, log=print):
     return model, info
 
 
-def train_fold(fold, cfg, nights=None, device=None, log=print):
+def train_fold(fold, cfg, nights=None, device=None, log=print,
+               make_std=D.Standardizer, build_model=None, select=D.select_input):
     """fold 하나: 분할 → 표준화(sp.train) → 학습 → 평가 피험자 모든 epoch 예측.
 
     돌려주는 것: 예측 DataFrame(subject, night, epoch, fold, y_true, p_*), 기록 dict.
+    make_std, build_model, select는 fit과 같은 실험용 자리다. make_std()는 fit(nights)·apply(x)·to_dict()를 갖는다.
     """
     device = device or default_device()
     sp = get_split(fold, val_frac=VAL_FRAC, seed=SPLIT_SEED)
     nights = nights if nights is not None else D.load_nights()
     by = {s: [nt for nt in nights if nt.subject in set(getattr(sp, s))] for s in ("train", "val", "test")}
-    std = D.Standardizer().fit(by["train"])
-    model, info = fit(by["train"], by["val"], std, cfg, device, log)
+    std = make_std().fit(by["train"])
+    model, info = fit(by["train"], by["val"], std, cfg, device, log, build_model=build_model, select=select)
     if info["train_subjects_seen"] != sorted(sp.train):
         raise AssertionError("학습에 쓴 피험자가 sp.train과 다르다")
 
     t0 = time.time()
     te = to_tensors(by["test"], std, cfg, device)
-    probs = predict_probs(model, te, cfg, device)
+    probs = predict_probs(model, te, cfg, device, select=select)
     infer_sec = time.time() - t0
     parts = []
     for nt, (_, y), p in zip(by["test"], te, probs):
