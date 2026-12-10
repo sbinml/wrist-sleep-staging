@@ -1792,7 +1792,7 @@ dependencies = [
 dev = [
     { name = "pytest" },
 ]
-seq = [
+track-b = [
     { name = "torch" },
 ]
 
@@ -1809,4 +1809,4 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]
-seq = [{ name = "torch", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cu132" }]
+track-b = [{ name = "torch", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cu132" }]
