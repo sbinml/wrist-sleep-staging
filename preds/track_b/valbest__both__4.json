@@ -1,0 +1,348 @@
+{
+  "selection": "fold마다 검증 macro-F1이 가장 높은 모델. 동점이면 candidate_order에서 앞선 모델.",
+  "candidate_order": [
+    "tcn",
+    "bilstm",
+    "transformer"
+  ],
+  "fold_models": [
+    {
+      "fold": 0,
+      "model": "tcn",
+      "val_macro_f1": 0.7056800682009109,
+      "candidate_val_macro_f1": {
+        "tcn": 0.7056800682009109,
+        "bilstm": 0.6734741828948306,
+        "transformer": 0.6490386472387389
+      }
+    },
+    {
+      "fold": 1,
+      "model": "tcn",
+      "val_macro_f1": 0.6373425421570895,
+      "candidate_val_macro_f1": {
+        "tcn": 0.6373425421570895,
+        "bilstm": 0.5990914416392519,
+        "transformer": 0.600246699439179
+      }
+    },
+    {
+      "fold": 2,
+      "model": "tcn",
+      "val_macro_f1": 0.6663859320447976,
+      "candidate_val_macro_f1": {
+        "tcn": 0.6663859320447976,
+        "bilstm": 0.6498151163615501,
+        "transformer": 0.6269915197633847
+      }
+    },
+    {
+      "fold": 3,
+      "model": "tcn",
+      "val_macro_f1": 0.6675871310019713,
+      "candidate_val_macro_f1": {
+        "tcn": 0.6675871310019713,
+        "bilstm": 0.6401346978121658,
+        "transformer": 0.6171387457337341
+      }
+    },
+    {
+      "fold": 4,
+      "model": "tcn",
+      "val_macro_f1": 0.6847941170789503,
+      "candidate_val_macro_f1": {
+        "tcn": 0.6847941170789503,
+        "bilstm": 0.6535357234813717,
+        "transformer": 0.6038707933705806
+      }
+    }
+  ],
+  "seed": 0,
+  "splits": [
+    {
+      "fold": 0,
+      "train": [
+        "Bidslab00",
+        "Bidslab06",
+        "Bidslab07",
+        "Bidslab08",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab11",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab17",
+        "Bidslab19",
+        "Bidslab22",
+        "Bidslab31",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab42",
+        "Bidslab43",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab50",
+        "Bidslab51",
+        "Bidslab56",
+        "Bidslab60",
+        "Bidslab62",
+        "Bidslab63",
+        "Bidslab65",
+        "Bidslab66",
+        "Bidslab68"
+      ],
+      "val": [
+        "Bidslab01",
+        "Bidslab14",
+        "Bidslab16",
+        "Bidslab35",
+        "Bidslab40",
+        "Bidslab49"
+      ],
+      "test": [
+        "Bidslab02",
+        "Bidslab18",
+        "Bidslab20",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab64"
+      ]
+    },
+    {
+      "fold": 1,
+      "train": [
+        "Bidslab00",
+        "Bidslab06",
+        "Bidslab08",
+        "Bidslab11",
+        "Bidslab14",
+        "Bidslab15",
+        "Bidslab16",
+        "Bidslab18",
+        "Bidslab19",
+        "Bidslab20",
+        "Bidslab22",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab35",
+        "Bidslab38",
+        "Bidslab40",
+        "Bidslab42",
+        "Bidslab43",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab51",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab56",
+        "Bidslab60",
+        "Bidslab62",
+        "Bidslab64",
+        "Bidslab65",
+        "Bidslab66"
+      ],
+      "val": [
+        "Bidslab02",
+        "Bidslab13",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab50",
+        "Bidslab63"
+      ],
+      "test": [
+        "Bidslab01",
+        "Bidslab07",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab17",
+        "Bidslab31",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab68"
+      ]
+    },
+    {
+      "fold": 2,
+      "train": [
+        "Bidslab01",
+        "Bidslab02",
+        "Bidslab06",
+        "Bidslab08",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab11",
+        "Bidslab16",
+        "Bidslab18",
+        "Bidslab20",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab35",
+        "Bidslab39",
+        "Bidslab40",
+        "Bidslab41",
+        "Bidslab42",
+        "Bidslab43",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab62",
+        "Bidslab63",
+        "Bidslab64",
+        "Bidslab65",
+        "Bidslab66",
+        "Bidslab68"
+      ],
+      "val": [
+        "Bidslab07",
+        "Bidslab14",
+        "Bidslab17",
+        "Bidslab31",
+        "Bidslab50",
+        "Bidslab60"
+      ],
+      "test": [
+        "Bidslab00",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab19",
+        "Bidslab22",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab51",
+        "Bidslab56"
+      ]
+    },
+    {
+      "fold": 3,
+      "train": [
+        "Bidslab00",
+        "Bidslab01",
+        "Bidslab07",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab14",
+        "Bidslab16",
+        "Bidslab17",
+        "Bidslab18",
+        "Bidslab19",
+        "Bidslab20",
+        "Bidslab22",
+        "Bidslab30",
+        "Bidslab31",
+        "Bidslab32",
+        "Bidslab34",
+        "Bidslab35",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab42",
+        "Bidslab44",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab50",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab55",
+        "Bidslab56",
+        "Bidslab63",
+        "Bidslab68"
+      ],
+      "val": [
+        "Bidslab02",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab45",
+        "Bidslab51",
+        "Bidslab64"
+      ],
+      "test": [
+        "Bidslab06",
+        "Bidslab08",
+        "Bidslab11",
+        "Bidslab40",
+        "Bidslab43",
+        "Bidslab60",
+        "Bidslab62",
+        "Bidslab65",
+        "Bidslab66"
+      ]
+    },
+    {
+      "fold": 4,
+      "train": [
+        "Bidslab00",
+        "Bidslab01",
+        "Bidslab02",
+        "Bidslab06",
+        "Bidslab07",
+        "Bidslab08",
+        "Bidslab09",
+        "Bidslab10",
+        "Bidslab11",
+        "Bidslab13",
+        "Bidslab15",
+        "Bidslab17",
+        "Bidslab18",
+        "Bidslab19",
+        "Bidslab20",
+        "Bidslab22",
+        "Bidslab30",
+        "Bidslab32",
+        "Bidslab34",
+        "Bidslab36",
+        "Bidslab38",
+        "Bidslab39",
+        "Bidslab41",
+        "Bidslab43",
+        "Bidslab51",
+        "Bidslab52",
+        "Bidslab53",
+        "Bidslab56",
+        "Bidslab62",
+        "Bidslab65",
+        "Bidslab66"
+      ],
+      "val": [
+        "Bidslab31",
+        "Bidslab40",
+        "Bidslab55",
+        "Bidslab60",
+        "Bidslab64",
+        "Bidslab68"
+      ],
+      "test": [
+        "Bidslab14",
+        "Bidslab16",
+        "Bidslab35",
+        "Bidslab42",
+        "Bidslab44",
+        "Bidslab45",
+        "Bidslab47",
+        "Bidslab49",
+        "Bidslab50",
+        "Bidslab63"
+      ]
+    }
+  ],
+  "track": "track_b",
+  "model": "valbest",
+  "input": "both",
+  "k": 4,
+  "saved_at": "2026-12-11 00:38:12"
+}

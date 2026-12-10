@@ -55,6 +55,18 @@ uv run python -m src.common.checks                          # results/checks/rep
 uv run python -m src.common.verify_cache                    # 기준 캐시와 내용이 같은지 확인
 ```
 
+## 통합: 앙상블
+
+두 트랙의 4-class `both` 예측을 확률 단순 평균으로 합친다. 입력은 각 트랙이 fold별 검증 점수로 고른 예측 파일이다.
+
+```
+uv run python -m src.track_b.valbest          # preds/track_b/valbest__both__4.parquet
+uv run python -m src.integration.ensemble     # preds/integration/avg__both__4.parquet
+uv run python -m src.common.evaluate preds/integration/avg__both__4.parquet
+```
+
+트랙 A 쪽 입력 `preds/track_a/features-valbest__both__4.parquet`은 git에 없으므로 구글 드라이브에서 받아 둔다.
+
 ## 트랙에서 쓰는 공통 함수
 
 | 함수 | 용도 |
@@ -65,3 +77,46 @@ uv run python -m src.common.verify_cache                    # 기준 캐시와 �
 | `src.common.io.load_night / load_index / expected_keys` | 캐시 읽기 |
 
 예측 파일은 캐시의 모든 (subject, night, epoch)를 담아야 하고, 하나라도 빠지면 평가 스크립트가 거부한다.
+
+## 변경 기록 (2026-12-11)
+
+### 폴더 구조를 바꿨다
+
+트랙 이름이 모델 종류(`seq`, `features`)로 되어 있어 어느 쪽이 A고 B인지 알기 어려웠고, 문서 폴더(`partb`)와도 이름이 달랐다. 그래서 위 [구조](#구조)의 네 이름으로 통일했다.
+
+| 전 | 후 |
+|---|---|
+| `src/seq/`, `docs/partb/` | `src/track_b/`, `docs/track_b/` |
+| `preds/seq/`, `results/seq/` | `preds/track_b/`, `results/track_b/` |
+| `tests/test_seq_*.py` | `tests/test_track_b_*.py` |
+| 의존성 그룹 `seq` | `track_b` (`uv run --group track_b …`) |
+| `data/seq_cache/`, `checkpoints/seq/` (git 제외) | `data/track_b/seq_cache/`, `checkpoints/track_b/` |
+| `src/features/` (계획에만 있던 이름) | `src/track_a/` |
+| 앙상블 위치 `src/seq/ensemble.py`, `preds/ensemble/` (계획) | `src/integration/ensemble.py`, `preds/integration/` |
+
+데이터와 숫자는 바뀌지 않았다. 예측 파일과 설정 JSON은 내용을 고치지 않고 폴더만 옮겼고, 다시 평가한 지표는 변경 전과 같다.
+
+옛 이름이 남아 있는 곳이 있다. 모두 일부러 둔 것이다.
+
+- 설정 JSON 안의 `"track": "seq"`, `"track": "features"`. 구글 드라이브에 올린 사본과 같게 두려고 고치지 않았다. 평가 스크립트는 트랙을 폴더 이름에서 읽으므로 동작에는 영향이 없다.
+- 구글 드라이브의 트랙 B 예측 묶음(`wss-preds-seq-v1`)과 그 안의 README. 받은 파일은 `preds/seq/`가 아니라 `preds/track_b/`에 넣는다.
+- 트랙 A 노트북(`src/track_a/track_a_colab.ipynb`) 안의 `src/features/`. 아래의 고정 커밋에서 돌기 때문에 그대로 맞다.
+- `src/common/preds.py` 주석의 예시 `track="features"`. `src/common/`은 동결 대상이라 고치지 않았다.
+
+### 커밋 해시가 바뀌었고, 옛 `e067d7c`는 태그로 남겼다
+
+같은 날 커밋 메시지를 정리하면서 `main`과 원격 브랜치의 히스토리를 다시 썼다. 파일 내용, 작성자, 날짜는 그대로지만 첫 커밋을 뺀 모든 커밋의 해시가 바뀌었다.
+
+| 커밋 | 옛 해시 | 지금 해시 |
+|---|---|---|
+| 트랙 B 결과 (#6) | `e067d7c` | `48ec325` |
+| 구조 정리 (#7) | `680d83f` | `4daf439` |
+
+이전에 쓴 문서나 드라이브의 README에 적힌 `e067d7c`는 옛 해시다. 이 커밋은 `main`에는 없고 태그 **`track-a-colab-base`** 로만 남아 있다.
+
+태그를 남긴 이유는 트랙 A의 Colab 노트북이다. 노트북 첫 셀에 `COMMIT = "e067d7c7…"`이 적혀 있어서, 저장소를 복제한 뒤 항상 이 커밋의 코드만 받아서 돈다. 공통 코드(`src/common/`), fold 배정, 패키지 버전을 그 시점으로 고정해 같은 결과가 나오게 하려는 장치다. 해시가 저장소에서 사라지면 노트북이 첫 셀에서 멈추므로 옛 커밋을 태그로 보존했다.
+
+- **태그를 지우지 않는다.** 지우면 노트북을 다시 돌릴 수 없다.
+- 태그가 가리키는 코드는 구조를 바꾸기 전 상태다(`src/seq/`, `docs/partb/`). 노트북은 그 위에 자기 코드(`src/features/colab_handoff.py`)를 써 넣고 돌기 때문에 지금의 `main`과 폴더 이름이 달라도 문제가 없다.
+- 내용이 같은 지금의 커밋은 `48ec325`다. 그 시점의 코드를 보려면 `git checkout track-a-colab-base`나 `git checkout 48ec325` 어느 쪽이든 된다.
+- 히스토리를 다시 쓰기 전에 저장소를 복제해 둔 곳이 있으면 다시 복제한다.
