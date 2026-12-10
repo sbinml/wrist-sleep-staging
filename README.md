@@ -1,6 +1,19 @@
 # wrist-sleep-staging
 
-손목 심박·가속도(BID Sleep, PhysioNet v1.0.1) 기반 4단계 수면 분류. 공통 문서는 `docs/common/`, 트랙 B 계획은 [docs/partb/plan.md](docs/partb/plan.md)를 본다.
+손목 심박·가속도(BID Sleep, PhysioNet v1.0.1) 기반 4단계 수면 분류. 공통 문서는 `docs/common/`, 트랙 B 계획은 [docs/track_b/plan.md](docs/track_b/plan.md)를 본다.
+
+## 구조
+
+코드(`src/`), 문서(`docs/`), 예측 파일(`preds/`), 결과(`results/`)가 같은 네 이름으로 나뉜다.
+
+| 이름 | 단계 | 내용 |
+|---|---|---|
+| `common` | 트랙 시작 전 | 캐시 생성, fold, 분할, 평가, 기준선. 동결 대상 |
+| `track_a` | 트랙 | 특징 기반 모델(로지스틱 회귀, LightGBM) |
+| `track_b` | 트랙 | 시퀀스 모델(TCN, BiLSTM, Transformer) |
+| `integration` | 트랙이 끝난 뒤 | 앙상블, 연결 실험, 통합 결과 |
+
+`common`은 트랙을 import하지 않는다. 두 트랙은 `common`만 쓰고 서로를 쓰지 않는다. 두 트랙의 산출물을 함께 읽는 것은 `integration`뿐이다. 기준선의 예측과 결과는 `preds/baseline/`, `results/baseline/`에 있다.
 
 **공통 부분을 받는 사람은 [docs/common/handoff.md](docs/common/handoff.md)부터 본다.**
 

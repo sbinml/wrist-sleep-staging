@@ -31,9 +31,10 @@
 ### 3.1 디렉터리
 
 ```
-src/common/     캐시 생성, fold, 평가 (동결 대상)
-src/features/   트랙 A
-src/seq/        트랙 B
+src/common/       캐시 생성, fold, 평가 (동결 대상)
+src/track_a/      트랙 A
+src/track_b/      트랙 B
+src/integration/  두 트랙 통합: 앙상블, 연결 실험
 data/raw/       원본 (git 제외)
 data/cache/     공통 캐시 (git 제외)
 data/folds.csv  fold 배정

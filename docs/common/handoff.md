@@ -109,9 +109,9 @@ for fold in range(5):
     splits.append(sp.to_dict())                  # 이 fold에서 실제로 쓴 분할을 기록
 
 df = pd.concat(parts, ignore_index=True)         # 5개 fold를 합쳐야 218,277행이 된다
-save_preds(df, track="seq", model="tcn", inp="both", k=4,
+save_preds(df, track="track_b", model="tcn", inp="both", k=4,
            config={"seed": 0, "splits": splits})
-# → preds/seq/tcn__both__4.parquet + .json
+# → preds/track_b/tcn__both__4.parquet + .json
 ```
 
 - `df` 열: `subject, night, epoch, fold, y_true, p_0 … p_{K-1}`
@@ -122,8 +122,8 @@ save_preds(df, track="seq", model="tcn", inp="both", k=4,
 **평가.** 보고서 숫자는 모두 여기서 나온 것만 쓴다.
 
 ```
-uv run python -m src.common.evaluate preds/seq/tcn__both__4.parquet
-uv run python -m src.common.evaluate preds/seq/tcn__both__4.parquet --exclude-nights Bidslab68/2
+uv run python -m src.common.evaluate preds/track_b/tcn__both__4.parquet
+uv run python -m src.common.evaluate preds/track_b/tcn__both__4.parquet --exclude-nights Bidslab68/2
 uv run python -m src.common.summarize          # results/summary.csv
 ```
 
@@ -132,7 +132,7 @@ uv run python -m src.common.summarize          # results/summary.csv
 **그 밖의 규칙**
 - 전체 데이터에 맞추는 변환(표준화, 결측 대체 등)은 학습 피험자로만 맞춘다. 밤 하나 안에서 하는 정규화는 라벨을 안 쓰면 괜찮다.
 - `src/common/`, 캐시, `folds.csv`는 고치지 않는다. 고칠 일이 생기면 둘이 합의한다. agent에게 일을 맡길 때도 수정 금지로 지시한다.
-- 자기 디렉터리(`src/features/` 또는 `src/seq/`)에서만 작업하고, seed를 고정한다.
+- 자기 디렉터리(`src/track_a/` 또는 `src/track_b/`)에서만 작업하고, seed를 고정한다.
 - git에는 코드, 설정 JSON(`preds/**/*.json`), 결과 요약(`results/**/*.json`, `*.csv`)만 올린다. 예측 파일(`.parquet`), 모델 가중치(`*.pt`, `*.ckpt` 등), 실험 로그(`wandb/`, `lightning_logs/` 등)는 `.gitignore`로 막혀 있다. 12/7 예측 파일 교환은 [같은 구글 드라이브 폴더](https://drive.google.com/drive/folders/1vNW1EskIaVqUdS4Fgz6Y-DeuG8YJDsgx?usp=drive_link)로 한다.
 - 캐시 없이 골격을 짤 때는 가짜 캐시를 쓴다.
   ```
